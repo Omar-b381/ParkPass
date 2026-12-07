@@ -100,9 +100,9 @@ function spotPrice(s){
   return 1;
 }
 function spotTier(s){
-  if(s.type==="accessible") return "ذوي إعاقة ♿";
-  if(s.type==="ev") return "شحن كهربائي ⚡";
-  if(s.nearEntrance) return "مميز قرب المدخل ⭐";
+  if(s.type==="accessible") return "ذوي إعاقة";
+  if(s.type==="ev") return "شحن كهربائي";
+  if(s.nearEntrance) return "مميز قرب المدخل";
   return "عادي";
 }
 var PAY_METHODS=[
@@ -166,7 +166,7 @@ function destMatches(d){
 function renderDests(){
   var grid=document.getElementById("destGrid");
   var list=DESTS.filter(destMatches);
-  if(!list.length){ grid.innerHTML='<div class="empty">لا توجد وجهات مطابقة لبحثك الآن. جرّب كلمة أخرى أو اسأل المساعد الذكي عن بدائل مشابهة. 🤖</div>'; return; }
+  if(!list.length){ grid.innerHTML='<div class="empty">لا توجد وجهات مطابقة لبحثك الآن. جرّب كلمة أخرى أو اسأل المساعد الذكي عن بدائل مشابهة.</div>'; return; }
   grid.innerHTML=list.map(function(d){
     var av=availSpots(d).length, total=d.spots.length, occ=total-av;
     var pct=Math.round(occ/total*100);
@@ -179,11 +179,11 @@ function renderDests(){
       +'<div class="dest-head"><div><h3>'+d.name+'</h3><span class="area">'+d.area+'</span></div><span class="status">'+status+'</span></div>'
       +'<p class="desc">'+d.desc+'</p>'
       +'<div class="dest-meta">'+d.tags.map(function(t){return '<span class="tag tag-gray">'+t+'</span>';}).join("")
-      +(hasAcc?'<span class="tag tag-sky">♿ متاح</span>':"")+(hasEv?'<span class="tag tag-green">⚡ شحن متاح</span>':"")
-      +'<span class="tag tag-amber">📈 ذروة متوقعة '+peakLabel(d.id,false)+'</span></div>'
+      +(hasAcc?'<span class="tag tag-sky">ذوي إعاقة متاح</span>':"")+(hasEv?'<span class="tag tag-green">شحن متاح</span>':"")
+      +'<span class="tag tag-amber">ذروة متوقعة '+peakLabel(d.id,false)+'</span></div>'
       +'<div class="occ-label"><span>'+av+' شاغر من '+total+'</span><span>الإشغال '+pct+'%</span></div>'
       +'<div class="occ-bar"><i style="width:'+pct+'%"></i></div>'
-      +'<div class="dest-foot"><span class="stars">★ '+d.rating+' <small>('+d.reviews+' تقييم)</small></span>'
+      +'<div class="dest-foot"><span class="stars">التقييم '+d.rating+' <small>('+d.reviews+' تقييم)</small></span>'
       +'<span class="price"><b>1–3 ريال</b> <small>/ ساعة</small></span></div>'
       +'<button class="btn btn-navy btn-block" style="margin-top:14px" data-view-dest="'+d.id+'">'
       +(av===0?"عرض المواقف وقائمة الانتظار":"عرض المواقف والحجز")+'</button></article>';
@@ -223,7 +223,7 @@ function planSpotClick(d,s){
   renderDetail();
   if(s.status==="available" && !s.mine){ openBooking(d,s); return; }
   if(s.status==="occupied" && !s.mine)
-    toast("🔴 موقف "+s.code+" محجوز ولا يمكن حجزه — يفرغ بعد "+fmtWords(s.remaining)+"، ويمكنك حجز دورك بعده في قائمة الانتظار");
+    toast("موقف "+s.code+" محجوز ولا يمكن حجزه — يفرغ بعد "+fmtWords(s.remaining)+"، ويمكنك حجز دورك بعده في قائمة الانتظار");
 }
 function renderPlan(d){
   var box=document.getElementById("planBox");
@@ -268,11 +268,11 @@ function renderPlan(d){
       svg+='<g data-plan-spot="'+s.code+'" style="cursor:pointer"><title>موقف '+s.code+' — '+spotLabel(s)+'</title>'
         +'<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="38" rx="5" fill="'+planColor(s)+'" stroke="'+(s.code===selectedSpotCode?"#0a2540":"rgba(255,255,255,.7)")+'" stroke-width="'+(s.code===selectedSpotCode?3.5:1.2)+'"/>'
         +'<text x="'+(x+bw/2)+'" y="'+(y+24)+'" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff" pointer-events="none">'
-        +(s.type==="accessible"?"♿":s.type==="ev"?"⚡":s.code.split("-")[1])+'</text></g>';
+        +s.code.split("-")[1]+'</text></g>';
     });
   });
-  svg+='<text x="220" y="'+(H-22)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#0a2540">⬆ دخول المواقف</text>'
-     +'<text x="420" y="'+(H-22)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#0a2540">خروج المواقف ⬇</text>';
+  svg+='<text x="220" y="'+(H-22)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#0a2540">↑ دخول المواقف</text>'
+     +'<text x="420" y="'+(H-22)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#0a2540">خروج المواقف ↓</text>';
   svg+='</svg>';
   box.innerHTML=svg+'<div class="plan-cap"><span>مخطط مواقف '+d.name+' — اضغط موقفًا أخضر في المخطط للحجز مباشرة، والأحمر محجوز</span><span>'+d.planFeatures+'</span></div>';
   box.querySelectorAll("[data-plan-spot]").forEach(function(g){
@@ -308,9 +308,8 @@ function renderDetail(){
     var zname=(d.zoneNames&&d.zoneNames[Object.keys(zones).indexOf(z)])||("منطقة "+z);
     return '<div class="zone"><h4>'+zname+' — '+zav+' شاغر</h4><div class="spot-grid">'
       +list.map(function(s){
-        var icon=s.type==="accessible"?" ♿":s.type==="ev"?" ⚡":"";
-        return '<button class="'+spotClass(s)+'" data-spot="'+s.code+'" aria-label="موقف '+s.code+' '+spotLabel(s)+'">'
-          +s.code+icon+'<small data-spot-timer="'+s.code+'">'+spotLabel(s)+'</small></button>';
+        return '<button class="'+spotClass(s)+'" data-spot="'+s.code+'" aria-label="موقف '+s.code+' '+typeName(s)+' '+spotLabel(s)+'">'
+          +s.code+'<small data-spot-timer="'+s.code+'">'+spotLabel(s)+'</small></button>';
       }).join("")+'</div></div>';
   }).join("");
   document.querySelectorAll("[data-spot]").forEach(function(b){
@@ -318,12 +317,12 @@ function renderDetail(){
   });
   renderSpotPanel();
 }
-function typeName(s){ return s.type==="accessible"?"ذوي إعاقة ♿":s.type==="ev"?"شحن كهربائي ⚡":"عادي"; }
+function typeName(s){ return s.type==="accessible"?"ذوي إعاقة":s.type==="ev"?"شحن كهربائي":"عادي"; }
 function renderSpotPanel(){
   var panel=document.getElementById("spotPanel");
   var d=destById(selectedDestId);
   if(!selectedSpotCode){
-    panel.innerHTML='<h3>اختر موقفًا من المخطط 👆</h3><p style="color:var(--muted)">الضغط على موقف أخضر في المخطط يفتح الحجز مباشرة. والأحمر محجوز لا يُحجز، مع عدّاد يوضح كم باقي على انتهاء حجزه — يمكنك حجز دورك بعده في قائمة الانتظار.</p>';
+    panel.innerHTML='<h3>اختر موقفًا من المخطط</h3><p style="color:var(--muted)">الضغط على موقف أخضر في المخطط يفتح الحجز مباشرة. والأحمر محجوز لا يُحجز، مع عدّاد يوضح كم باقي على انتهاء حجزه — يمكنك حجز دورك بعده في قائمة الانتظار.</p>';
     return;
   }
   var s=spotByCode(d,selectedSpotCode);
@@ -341,13 +340,13 @@ function renderSpotPanel(){
   }
   var actions="";
   if(s.mine){
-    actions='<button class="btn btn-sky" data-act="extend">➕ تمديد 30 دقيقة</button> <button class="btn btn-ghost" data-act="cancel">إلغاء الحجز</button>';
+    actions='<button class="btn btn-sky" data-act="extend">تمديد 30 دقيقة</button> <button class="btn btn-ghost" data-act="cancel">إلغاء الحجز</button>';
   } else if(s.status==="available"){
-    actions='<button class="btn btn-navy btn-block" data-act="book">🅿️ احجز موقف '+s.code+' الآن</button>';
+    actions='<button class="btn btn-navy btn-block" data-act="book">احجز موقف '+s.code+' الآن</button>';
   } else if(waiting){
-    actions='<button class="btn btn-ghost btn-block" data-act="simulate">⏩ محاكاة انتهاء الحجز الآن (للعرض التجريبي)</button>';
+    actions='<button class="btn btn-ghost btn-block" data-act="simulate">محاكاة انتهاء الحجز الآن (للعرض التجريبي)</button>';
   } else {
-    actions='<button class="btn btn-navy btn-block" data-act="wait">🔔 احجز دورك بعده في قائمة الانتظار</button>';
+    actions='<button class="btn btn-navy btn-block" data-act="wait">احجز دورك بعده في قائمة الانتظار</button>';
   }
   panel.innerHTML='<h3>موقف '+s.code+' '+statusHtml+'</h3><div class="rows">'+rows+'</div><div style="display:flex;gap:10px;flex-wrap:wrap">'+actions+'</div>';
   panel.querySelectorAll("[data-act]").forEach(function(b){
@@ -378,7 +377,7 @@ function spotAction(act,d,s){
   else if(act==="wait") openWaitlist(d,s);
   else if(act==="extend"){ var b=bookings.filter(function(x){return x.destId===d.id&&x.spotCode===s.code;})[0]; if(b) extendBooking(b); }
   else if(act==="cancel"){ var b2=bookings.filter(function(x){return x.destId===d.id&&x.spotCode===s.code;})[0]; if(b2) cancelBooking(b2); }
-  else if(act==="simulate"){ s.remaining=Math.min(s.remaining,5); toast("⏩ تم تسريع المحاكاة: سيفرغ الموقف خلال ثوانٍ وسيصلك التنبيه"); }
+  else if(act==="simulate"){ s.remaining=Math.min(s.remaining,5); toast("تم تسريع المحاكاة: سيفرغ الموقف خلال ثوانٍ وسيصلك التنبيه"); }
 }
 /* اختيار المدة: بالساعة أو باقة — والسعر يُحسب قبل التأكيد */
 function choiceInfo(c,s){
@@ -391,7 +390,7 @@ function choiceInfo(c,s){
     note:c.hours*rate>PACKAGES.daily.price?"بسقف الباقة اليومية 10 ريال":rate+" ريال/ساعة × "+c.hours+(c.hours===1?" ساعة":" ساعات")};
 }
 function openBooking(d,s){
-  if(s.status!=="available"||s.mine){ toast("🔴 هذا الموقف محجوز ولا يمكن حجزه"); return; }
+  if(s.status!=="available"||s.mine){ toast("هذا الموقف محجوز ولا يمكن حجزه"); return; }
   var choice=preselectedChoice||{kind:"hours",hours:1};
   function isActive(c){ return c.kind===choice.kind &&
     (c.kind==="hours"?c.hours===choice.hours:c.pkg===choice.pkg); }
@@ -502,18 +501,18 @@ function openContract(b){
     +'<div><small>تاريخ انتهاء العقد</small><b>'+fmtDate(b.expiry)+'</b></div>'
     +'</div>'
     +'<div class="contract-note">عقدك سارٍ حتى '+fmtDate(b.expiry)+'، وسنرسل لك تنبيهًا قبل انتهائه لتجدّد من التطبيق.</div>'
-    +'<button class="btn btn-ghost btn-block" id="renewBtn" style="margin-bottom:14px">🔁 تجديد العقد بنفس المدة ('+b.price.toLocaleString("en-US")+' ريال)</button>';
+    +'<button class="btn btn-ghost btn-block" id="renewBtn" style="margin-bottom:14px">تجديد العقد بنفس المدة ('+b.price.toLocaleString("en-US")+' ريال)</button>';
   openModal("عقدك الإلكتروني — Park Pass",
     "موقفك محجوز … ووقتك محفوظ. هذا عقدك وباركود دخولك:",
     body,"محاكاة الدخول بالباركود",function(){
       closeModal();
-      toast("✅ تم مسح الباركود — البوابة مفتوحة، دخول فوري إلى موقف "+s.code+" في "+d.name);
+      toast("تم مسح الباركود — البوابة مفتوحة، دخول فوري إلى موقف "+s.code+" في "+d.name);
       notify("تم الدخول بالباركود","دخلت إلى موقف "+s.code+" في "+d.name+" بعقدك "+b.id+". ينتهي عقدك "+fmtDate(b.expiry)+".");
     },"إغلاق");
   document.getElementById("renewBtn").addEventListener("click",function(){
     b.expiry+=b.durationMs; s.remaining+=Math.round(b.durationMs/1000);
     refreshAll();
-    toast("🔁 تم تجديد عقدك حتى "+fmtDate(b.expiry));
+    toast("تم تجديد عقدك حتى "+fmtDate(b.expiry));
     notify("تم تجديد العقد "+b.id,"موقف "+s.code+" في "+d.name+" مُجدّد حتى "+fmtDate(b.expiry)+".");
     openContract(b);
   });
@@ -525,17 +524,17 @@ function openWaitlist(d,s){
     "احجز دوري في الانتظار",function(){
       waitlist.unshift({destId:d.id,spotCode:s.code,position:1,ready:false});
       closeModal(); refreshAll();
-      toast("🔔 تم! أنت الآن في قائمة انتظار موقف "+s.code+" — سننبّهك فور فراغه");
+      toast("تم! أنت الآن في قائمة انتظار موقف "+s.code+" — سننبّهك فور فراغه");
       notify("انضممت لقائمة الانتظار","موقف "+s.code+" في "+d.name+" يفرغ بعد نحو "+fmtWords(s.remaining)+". سيصلك إشعار لحظة فراغه.");
     });
 }
 function extendBooking(b){
   var d=destById(b.destId), s=spotByCode(d,b.spotCode);
-  if(b.extended){ toast("⚠️ استخدمت التمديد القصير لهذا الحجز من قبل (30 دقيقة كحد أقصى)"); return; }
+  if(b.extended){ toast("استخدمت التمديد القصير لهذا الحجز من قبل (30 دقيقة كحد أقصى)"); return; }
   var someoneWaiting=waitlist.some(function(w){return w.destId===b.destId&&w.spotCode===b.spotCode;});
-  if(someoneWaiting){ toast("⚠️ لا يمكن التمديد: يوجد عميل بانتظار موقفك في قائمة الانتظار"); return; }
+  if(someoneWaiting){ toast("لا يمكن التمديد: يوجد عميل بانتظار موقفك في قائمة الانتظار"); return; }
   b.extended=true; s.remaining+=1800; b.expiry+=1800000; refreshAll();
-  toast("➕ تم تمديد حجز موقف "+s.code+" لمدة 30 دقيقة إضافية");
+  toast("تم تمديد حجز موقف "+s.code+" لمدة 30 دقيقة إضافية");
   notify("تم تمديد حجزك","موقف "+s.code+" في "+d.name+" مُدّد 30 دقيقة. الوقت المتبقي الآن "+fmtWords(s.remaining)+".");
 }
 function cancelBooking(b){
@@ -550,7 +549,7 @@ function renderCustomer(){
   var done=document.getElementById("regDone");
   if(!customer){ done.className="reg-done"; done.innerHTML=""; return; }
   done.className="reg-done show";
-  done.innerHTML="✅ تم التسجيل بنجاح، أهلًا "+esc(customer.name)
+  done.innerHTML="تم التسجيل بنجاح، أهلًا "+esc(customer.name)
     +'<br><span class="plate">'+esc(customer.plate)+'</span>'
     +"<br>رقم العميل: "+esc(customer.number)
     +" — يمكنك الآن حجز أي موقف أخضر، وستظهر لوحتك في عقدك الإلكتروني."
@@ -570,7 +569,7 @@ document.getElementById("regForm").addEventListener("submit",function(e){
   if(v.error){ err.textContent=v.error; err.classList.add("show"); return; }
   err.classList.remove("show");
   customer=v.customer; renderCustomer();
-  toast("✅ تم التسجيل — أهلًا "+customer.name+"، لوحة سيارتك "+customer.plate);
+  toast("تم التسجيل — أهلًا "+customer.name+"، لوحة سيارتك "+customer.plate);
   notify("تم التسجيل السريع","سجّلت باسم "+customer.name+" ورقم العميل "+customer.number+" ولوحة السيارة "+customer.plate+".");
 });
 
@@ -637,11 +636,11 @@ function renderForecast(){
   var quiet=fc.slice(0,fc.length-1).reduce(function(a,x){return x.pct<a.pct?x:a;},fc[0]);
   var av=availSpots(d).length;
   document.getElementById("fcSummary").innerHTML=
-    '<div class="fc-sum"><small>🔴 نافذة الذروة المتوقعة</small><b>'+fmtHour(pk.start)+" – "+fmtHour(pk.end)+'</b>'
+    '<div class="fc-sum"><small><span class="dot dot-red"></span>نافذة الذروة المتوقعة</small><b>'+fmtHour(pk.start)+" – "+fmtHour(pk.end)+'</b>'
     +"<p>إشغال متوقع بنحو "+pk.avg+"% في "+d.name+" "+(fcWeekend?"في عطلة نهاية الأسبوع":"في أيام الأسبوع")+". احجز موقفك قبلها لتضمن مكانك.</p></div>"
-    +'<div class="fc-sum"><small>🟢 أهدأ وقت للوصول</small><b>نحو '+fmtHour(quiet.hour)+'</b>'
+    +'<div class="fc-sum"><small><span class="dot"></span>أهدأ وقت للوصول</small><b>نحو '+fmtHour(quiet.hour)+'</b>'
     +"<p>إشغال متوقع بنحو "+quiet.pct+"% فقط — الوصول في هذا الوقت أسهل وأسرع.</p></div>"
-    +'<div class="fc-sum"><small>🅿️ الحالة الآن</small><b>'+av+" موقف شاغر من "+d.spots.length+'</b>'
+    +'<div class="fc-sum"><small><span class="dot dot-sky"></span>الحالة الآن</small><b>'+av+" موقف شاغر من "+d.spots.length+'</b>'
     +"<p>"+(av===0?"الوجهة ممتلئة الآن — ادخل قائمة الانتظار أو اسأل المساعد عن بدائل."
       :"احجز موقفًا أخضر من مخطط "+d.name+" قبل أن تبدأ الذروة.")+"</p></div>";
 }
@@ -661,8 +660,8 @@ function renderDashboard(){
     return '<div class="booking"><div class="info"><span class="code">'+b.id+'</span> <span class="tag tag-green">عقد سارٍ</span> <span class="tag tag-sky">'+b.planLabel+'</span>'
       +'<h4>'+d.name+' • موقف '+s.code+'</h4>'
       +'<p>منطقة '+s.zone+' • '+typeName(s)+(b.plate?' • لوحة '+esc(b.plate):"")+' • دفع '+payName(b.payMethod||"mada")+' • ينتهي العقد '+fmtDate(b.expiry)+' (بعد <b class="countdown" data-booking-timer="'+b.id+'">'+fmt(s.remaining)+'</b>)</p></div>'
-      +'<div class="actions"><button class="btn btn-navy btn-sm" data-contract="'+b.id+'">▦ العقد والباركود</button>'
-      +'<button class="btn btn-sky btn-sm" data-extend="'+b.id+'"'+(b.extended?" disabled":"")+'>'+(b.extended?"تم التمديد ✓":"➕ تمديد 30 دقيقة")+'</button>'
+      +'<div class="actions"><button class="btn btn-navy btn-sm" data-contract="'+b.id+'">العقد والباركود</button>'
+      +'<button class="btn btn-sky btn-sm" data-extend="'+b.id+'"'+(b.extended?" disabled":"")+'>'+(b.extended?"تم التمديد ✓":"تمديد 30 دقيقة")+'</button>'
       +'<button class="btn btn-ghost btn-sm" data-cancel="'+b.id+'">إلغاء</button></div></div>';
   }).join("") : '<p style="color:var(--muted);margin-top:14px">لا توجد حجوزات حالية. <a href="#browse" style="color:var(--sky);font-weight:800">تصفح الوجهات واحجز موقفك</a></p>';
   mb.querySelectorAll("[data-contract]").forEach(function(btn){ btn.addEventListener("click",function(){
@@ -676,8 +675,8 @@ function renderDashboard(){
   mw.innerHTML = waitlist.length ? waitlist.map(function(w,i){
     var d=destById(w.destId), s=spotByCode(d,w.spotCode);
     var right = w.ready
-      ? '<button class="btn btn-sky btn-sm" data-wait-book="'+i+'">🅿️ احجز الآن</button>'
-      : '<button class="btn btn-ghost btn-sm" data-wait-sim="'+i+'">⏩ محاكاة الفراغ</button>';
+      ? '<button class="btn btn-sky btn-sm" data-wait-book="'+i+'">احجز الآن</button>'
+      : '<button class="btn btn-ghost btn-sm" data-wait-sim="'+i+'">محاكاة الفراغ</button>';
     return '<div class="booking"><div class="info">'
       +(w.ready?'<span class="tag tag-green">فرغ الآن! محفوظ لك</span>':'<span class="tag tag-amber">بانتظار الفراغ</span>')
       +'<h4>'+d.name+' • موقف '+s.code+'</h4>'
@@ -690,7 +689,7 @@ function renderDashboard(){
   mw.querySelectorAll("[data-wait-sim]").forEach(function(btn){ btn.addEventListener("click",function(){
     var w=waitlist[+btn.getAttribute("data-wait-sim")];
     var s=spotByCode(destById(w.destId),w.spotCode); s.remaining=Math.min(s.remaining,5);
-    toast("⏩ محاكاة: سيفرغ الموقف خلال ثوانٍ وسيصلك التنبيه"); }); });
+    toast("محاكاة: سيفرغ الموقف خلال ثوانٍ وسيصلك التنبيه"); }); });
   mw.querySelectorAll("[data-wait-leave]").forEach(function(btn){ btn.addEventListener("click",function(){
     var w=waitlist[+btn.getAttribute("data-wait-leave")];
     var s=spotByCode(destById(w.destId),w.spotCode); if(s.heldForMe) s.heldForMe=false;
@@ -716,7 +715,7 @@ function renderManager(){
   var soon=[];
   DESTS.forEach(function(d){ d.spots.forEach(function(s){ if(s.status==="occupied") soon.push({d:d,s:s}); }); });
   soon.sort(function(a,b){return a.s.remaining-b.s.remaining;});
-  document.getElementById("managerFeed").innerHTML='<h3 style="margin-top:22px;font-size:1rem">⏱️ أقرب المواقف فراغًا</h3>'
+  document.getElementById("managerFeed").innerHTML='<h3 style="margin-top:22px;font-size:1rem">أقرب المواقف فراغًا</h3>'
     +soon.slice(0,4).map(function(x){
       return '<div class="notif"><b>'+x.d.name+' • موقف '+x.s.code+'</b><p>يفرغ بعد '+fmtWords(x.s.remaining)+'</p></div>';
     }).join("");
@@ -740,7 +739,7 @@ document.querySelectorAll(".pack-btn").forEach(function(b){
   b.addEventListener("click",function(){
     var pk=PACKAGES[b.getAttribute("data-pack")];
     preselectedChoice={kind:"package",pkg:pk.id};
-    toast("🎉 اخترت "+pk.name+" ("+pk.price.toLocaleString("en-US")+" ريال) — اختر وجهتك واضغط موقفًا أخضر في مخططها لإتمام الحجز");
+    toast("اخترت "+pk.name+" ("+pk.price.toLocaleString("en-US")+" ريال) — اختر وجهتك واضغط موقفًا أخضر في مخططها لإتمام الحجز");
     document.getElementById("browse").scrollIntoView({behavior:"smooth"});
   });
 });
@@ -750,7 +749,7 @@ document.getElementById("rateRow").addEventListener("click",function(e){
   document.querySelectorAll("#rateRow [data-rate]").forEach(function(x){
     x.classList.toggle("on",+x.getAttribute("data-rate")<=n); });
   document.getElementById("rateLabel").textContent="تقييمك: "+n+" من 5 — شكرًا لك!";
-  toast("⭐ شكرًا! سجّلنا تقييمك "+n+" من 5 لتجربة Park Pass");
+  toast("شكرًا! سجّلنا تقييمك "+n+" من 5 لتجربة Park Pass");
 });
 
 /* ===== البطاقة الحية ===== */
@@ -790,13 +789,13 @@ setInterval(function(){
       if(wasMine){
         bookings=bookings.filter(function(b){return !(b.destId===d.id&&b.spotCode===s.code);});
         notify("انتهى حجزك","انتهت مدة حجز موقف "+s.code+" في "+d.name+". شكرًا لزيارتك!");
-        toast("⏰ انتهى حجزك في موقف "+s.code+" — "+d.name);
+        toast("انتهى حجزك في موقف "+s.code+" — "+d.name);
       }
       var w=waitlist.filter(function(x){return x.destId===d.id&&x.spotCode===s.code&&!x.ready;})[0];
       if(w){
         w.ready=true; s.heldForMe=true;
-        notify("فرغ موقفك المنتظر! 🔔","موقف "+s.code+" في "+d.name+" أصبح شاغرًا الآن ومحفوظ لك مؤقتًا. أكّد حجزك من لوحة التحكم.");
-        toast("🔔 فرغ موقف "+s.code+" في "+d.name+" — احجزه الآن من لوحة التحكم");
+        notify("فرغ موقفك المنتظر!","موقف "+s.code+" في "+d.name+" أصبح شاغرًا الآن ومحفوظ لك مؤقتًا. أكّد حجزك من لوحة التحكم.");
+        toast("فرغ موقف "+s.code+" في "+d.name+" — احجزه الآن من لوحة التحكم");
       }
     });
   });
@@ -854,7 +853,7 @@ function aiAnswer(q){
   var rag=destById("raghadan");
   var mentioned=mentionedDest(q);
   if(/سلام|مرحبا|هلا|اهلا|أهلا/.test(q))
-    return "هلا بك 👋 أنا مساعد المواقف الذكي. اسألني عن المواقف المتاحة، أو بدائل مشابهة لوجهتك إذا اكتملت، أو متى يفرغ أقرب موقف.";
+    return "هلا بك، أنا مساعد المواقف الذكي. اسألني عن المواقف المتاحة، أو بدائل مشابهة لوجهتك إذا اكتملت، أو متى يفرغ أقرب موقف.";
   if(/بديل|مشابه|ممتلئ|مكتمل|اكتمل|ما فيه|مافي/.test(q)){
     var target=mentioned||rag;
     var av=availSpots(target).length;
@@ -873,9 +872,9 @@ function aiAnswer(q){
     var lines=DESTS.map(function(d){
       var acc=d.spots.filter(function(s){return s.type==="accessible"&&s.status==="available";}).length;
       var ev=d.spots.filter(function(s){return s.type==="ev"&&s.status==="available";}).length;
-      return "• "+d.name+": ♿ "+acc+" متاح • ⚡ "+ev+" شحن متاح";
+      return "• "+d.name+": ذوي إعاقة "+acc+" متاح • شحن كهربائي "+ev+" متاح";
     }).join("\n");
-    return "المواقف الخاصة المتاحة الآن:\n"+lines+"\nتظهر باللون الأزرق (ذوي إعاقة) وعلامة ⚡ (شحن كهربائي) في مخطط كل وجهة.";
+    return "المواقف الخاصة المتاحة الآن:\n"+lines+"\nتظهر باللون الأزرق (ذوي إعاقة) وإطار أبيض حول مواقف الشحن الكهربائي في مخطط كل وجهة.";
   }
   if(/مدد|تمديد|أمدد|امدد/.test(q)){
     if(bookings.length){
@@ -889,7 +888,7 @@ function aiAnswer(q){
   if(/ذروة|ازدحام|تنبؤ|زحمة|أفضل وقت|افضل وقت/.test(q)){
     var fd=mentioned||destById(selectedDestId);
     var fpk=peakWindow(forecastFor(fd.id,false)), wpk=peakWindow(forecastFor(fd.id,true));
-    return "📈 التنبؤ بأوقات الذروة في "+fd.name+":\n• أيام الأسبوع: الذروة "+fmtHour(fpk.start)+" – "+fmtHour(fpk.end)+" (إشغال متوقع نحو "+fpk.avg+"%).\n• عطلة نهاية الأسبوع: الذروة "+fmtHour(wpk.start)+" – "+fmtHour(wpk.end)+" (نحو "+wpk.avg+"%).\nأنصحك بالحجز قبل الذروة أو الوصول في الأوقات الهادئة — التفاصيل ساعة بساعة في قسم «التنبؤ بأوقات الذروة».";
+    return "التنبؤ بأوقات الذروة في "+fd.name+":\n• أيام الأسبوع: الذروة "+fmtHour(fpk.start)+" – "+fmtHour(fpk.end)+" (إشغال متوقع نحو "+fpk.avg+"%).\n• عطلة نهاية الأسبوع: الذروة "+fmtHour(wpk.start)+" – "+fmtHour(wpk.end)+" (نحو "+wpk.avg+"%).\nأنصحك بالحجز قبل الذروة أو الوصول في الأوقات الهادئة — التفاصيل ساعة بساعة في قسم «التنبؤ بأوقات الذروة».";
   }
   if(/دفع|مدى|apple|visa|فيزا|ماستر|stc/.test(q))
     return "خيارات الدفع المتاحة: مدى، Apple Pay، Visa، Mastercard، وSTC Pay. تختار طريقتك عند تأكيد الحجز، وتظهر في عقدك الإلكتروني.";
@@ -926,4 +925,4 @@ document.getElementById("quickRow").addEventListener("click",function(e){
 /* ===== بدء التشغيل ===== */
 refreshAll();
 renderNotifs();
-addMsg("هلا بك في Park Pass 👋 موقفك محجوز … ووقتك محفوظ.\nغابة رغدان (مثال واحد من الوجهات) فيها الآن "+availSpots(destById("raghadan")).length+" موقف شاغر. اسألني عن الباقات، أو بدائل مشابهة إذا اكتملت وجهتك، أو متى يفرغ أقرب موقف.","bot");
+addMsg("هلا بك في Park Pass. موقفك محجوز … ووقتك محفوظ.\nغابة رغدان (مثال واحد من الوجهات) فيها الآن "+availSpots(destById("raghadan")).length+" موقف شاغر. اسألني عن الباقات، أو بدائل مشابهة إذا اكتملت وجهتك، أو متى يفرغ أقرب موقف.","bot");

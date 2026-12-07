@@ -85,7 +85,13 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 /* features */
 .feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .feat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
-.feat .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:1.35rem;margin-bottom:14px}
+.feat .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--navy);margin-bottom:14px}
+.feat .ic svg,.ai-point .ic svg,.ai-head .avatar svg{width:24px;height:24px;display:block}
+.ai-head .avatar{color:#fff}
+.search-box svg{width:20px;height:20px;color:var(--muted);flex:none;display:block}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-inline-end:6px;vertical-align:1px}
+.dot-red{background:var(--red)}.dot-sky{background:var(--sky)}
+.rate-row button svg{width:26px;height:26px;display:block}
 .feat h3{font-size:1.08rem;font-weight:800;margin-bottom:6px}
 .feat p{color:var(--muted);font-size:.94rem}
 
@@ -110,7 +116,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .dest-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:14px;margin-top:auto}
 .price b{font-size:1.25rem;color:var(--navy)}
 .price small{color:var(--muted)}
-.stars{color:var(--amber);font-weight:800}
+.stars{color:var(--navy);font-weight:800}
 .stars small{color:var(--muted);font-weight:600}
 .empty{grid-column:1/-1;text-align:center;background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:44px 20px;color:var(--muted)}
 
@@ -166,7 +172,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .chat-form input:focus{border-color:var(--sky)}
 .ai-points{display:grid;gap:14px}
 .ai-point{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;display:flex;gap:14px}
-.ai-point .ic{font-size:1.4rem}
+.ai-point .ic{flex:none;width:44px;height:44px;border-radius:12px;background:#e0f2fe;color:var(--navy);display:grid;place-items:center}
 .ai-point h3{font-size:1.02rem;font-weight:800}
 .ai-point p{color:var(--muted);font-size:.93rem}
 
