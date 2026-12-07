@@ -67,11 +67,41 @@ function fmtWords(sec){ if(sec>=86400){ var d=Math.round(sec/86400); return d+(d
 function fmtDate(ts){ return new Date(ts).toLocaleString("ar-SA-u-ca-gregory-nu-latn",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"}); }
 /* باقات العرض التقديمي + الحجز بالساعة */
 var PACKAGES={
-  daily:{id:"daily",name:"الباقة اليومية",price:20,days:1,note:"بدل 35–40 ريال بالساعة"},
-  monthly:{id:"monthly",name:"الباقة الشهرية",price:350,days:30,note:"توفير حتى 40%"},
-  yearly:{id:"yearly",name:"الباقة السنوية",price:3600,days:365,note:"أي 300 ريال شهريًا"}
+  daily:{id:"daily",name:"الباقة اليومية",price:10,days:1,note:"يوم كامل بسعر ثابت"},
+  monthly:{id:"monthly",name:"الباقة الشهرية",price:120,days:30,note:"نحو 4 ريال في اليوم"},
+  yearly:{id:"yearly",name:"الباقة السنوية",price:1200,days:365,note:"أي 100 ريال شهريًا"}
 };
-var HOURLY_RATE=5; /* ريال/ساعة، بسقف الباقة اليومية 20 ريال */
+/* أسعار بالساعة غير مبالغ فيها: العادي 1، الشحن 2، وأغلى موقف مميز قرب المدخل 3 ريال */
+function spotPrice(s){
+  if(s.type==="accessible") return 1;
+  if(s.type==="ev") return 2;
+  if(s.nearEntrance) return 3;
+  return 1;
+}
+function spotTier(s){
+  if(s.type==="accessible") return "ذوي إعاقة ♿";
+  if(s.type==="ev") return "شحن كهربائي ⚡";
+  if(s.nearEntrance) return "مميز قرب المدخل ⭐";
+  return "عادي";
+}
+var PAY_METHODS=[
+  {id:"mada",name:"مدى",sub:"mada"},
+  {id:"applepay",name:"Apple Pay",sub:"الدفع بالجوال"},
+  {id:"visa",name:"VISA",sub:"بطاقة ائتمانية / مدى"},
+  {id:"mastercard",name:"Mastercard",sub:"بطاقة ائتمانية"},
+  {id:"stcpay",name:"STC Pay",sub:"محفظة رقمية"}
+];
+function payName(id){ var m=PAY_METHODS.filter(function(x){return x.id===id;})[0]; return m?m.name:id; }
+var customer=null; /* {name, number, plate} — التسجيل بالاسم ورقم العميل واللوحة فقط */
+function validateCustomer(name,number,plate){
+  name=(name||"").trim(); number=(number||"").replace(/[\s-]/g,""); plate=(plate||"").trim().replace(/\s+/g," ");
+  if(name.length<3) return {error:"فضلًا أدخل الاسم الكامل."};
+  if(!/^05\d{8}$/.test(number) && !/^\d{6,12}$/.test(number))
+    return {error:"فضلًا أدخل رقم عميل صحيحًا (رقم جوال يبدأ بـ05 من 10 أرقام)."};
+  if(plate.length<4 || !/[\u0600-\u06FFA-Za-z]/.test(plate) || !/\d/.test(plate))
+    return {error:"فضلًا أدخل لوحة سيارة صحيحة (حروف وأرقام، مثال: أ ب ج 1234)."};
+  return {customer:{name:name,number:number,plate:plate}};
+}
 var preselectedChoice=null; /* يضبطه زر باقة في قسم الأسعار */
 function esc(t){ var d=document.createElement("div"); d.textContent=t; return d.innerHTML; }
 
@@ -85,7 +115,7 @@ var bookingSeq=1042;
   var rag=destById("raghadan"), s=spotByCode(rag,"B-05");
   s.status="occupied"; s.mine=true; s.remaining=42*60+18;
   bookings.push({id:"PP-"+(bookingSeq++),destId:"raghadan",spotCode:"B-05",extended:false,
-    planLabel:"حجز بالساعة",price:HOURLY_RATE,issued:Date.now()-18*60000,
+    planLabel:"حجز بالساعة",price:1,payMethod:"mada",issued:Date.now()-18*60000,
     expiry:Date.now()+s.remaining*1000,durationMs:3600000});
   var sh=destById("mall"), w=spotByCode(sh,"A-03");
   w.status="occupied"; w.remaining=30*60;
@@ -128,11 +158,12 @@ function renderDests(){
       +'<div class="dest-head"><span class="dest-ic">'+d.icon+'</span><div><h3>'+d.name+'</h3><span class="area">'+d.area+'</span></div><span class="status">'+status+'</span></div>'
       +'<p class="desc">'+d.desc+'</p>'
       +'<div class="dest-meta">'+d.tags.map(function(t){return '<span class="tag tag-gray">'+t+'</span>';}).join("")
-      +(hasAcc?'<span class="tag tag-sky">♿ متاح</span>':"")+(hasEv?'<span class="tag tag-green">⚡ شحن متاح</span>':"")+'</div>'
+      +(hasAcc?'<span class="tag tag-sky">♿ متاح</span>':"")+(hasEv?'<span class="tag tag-green">⚡ شحن متاح</span>':"")
+      +'<span class="tag tag-amber">📈 ذروة متوقعة '+peakLabel(d.id,false)+'</span></div>'
       +'<div class="occ-label"><span>'+av+' شاغر من '+total+'</span><span>الإشغال '+pct+'%</span></div>'
       +'<div class="occ-bar"><i style="width:'+pct+'%"></i></div>'
       +'<div class="dest-foot"><span class="stars">★ '+d.rating+' <small>('+d.reviews+' تقييم)</small></span>'
-      +'<span class="price"><b>20 ريال</b> <small>/ يوم</small></span></div>'
+      +'<span class="price"><b>1–3 ريال</b> <small>/ ساعة</small></span></div>'
       +'<button class="btn btn-navy btn-block" style="margin-top:14px" data-view-dest="'+d.id+'">'
       +(av===0?"عرض المواقف وقائمة الانتظار":"عرض المواقف والحجز")+'</button></article>';
   }).join("");
@@ -282,7 +313,7 @@ function renderSpotPanel(){
   var rows='<div><small>الوجهة</small><b>'+d.name+'</b></div>'
     +'<div><small>نوع الموقف</small><b>'+typeName(s)+'</b></div>'
     +'<div><small>الموقع</small><b>'+((d.zoneNames&&d.zoneNames[["A","B","C","D"].indexOf(s.zone)])||("منطقة "+s.zone))+'</b></div>'
-    +'<div><small>الأسعار</small><b>'+HOURLY_RATE+' ريال/ساعة • يومي 20 ريال</b></div>';
+    +'<div><small>سعر هذا الموقف</small><b>'+spotPrice(s)+' ريال/ساعة ('+spotTier(s)+') • يومي 10 ريال</b></div>';
   if(s.status==="occupied"){
     rows+='<div><small>يفرغ بعد</small><b><span class="countdown" data-panel-timer>'+fmt(s.remaining)+'</span> ('+fmtWords(s.remaining)+')</b></div>'
          +'<div><small>قائمة الانتظار</small><b>'+(waiting?"أنت فيها ✓":"متاحة")+'</b></div>';
@@ -329,13 +360,14 @@ function spotAction(act,d,s){
   else if(act==="simulate"){ s.remaining=Math.min(s.remaining,5); toast("⏩ تم تسريع المحاكاة: سيفرغ الموقف خلال ثوانٍ وسيصلك التنبيه"); }
 }
 /* اختيار المدة: بالساعة أو باقة — والسعر يُحسب قبل التأكيد */
-function choiceInfo(c){
+function choiceInfo(c,s){
   if(c.kind==="package"){ var pk=PACKAGES[c.pkg];
     return {label:pk.name,price:pk.price,durationMs:pk.days*86400000,note:pk.note}; }
-  var price=Math.min(c.hours*HOURLY_RATE,PACKAGES.daily.price);
+  var rate=s?spotPrice(s):1;
+  var price=Math.min(c.hours*rate,PACKAGES.daily.price);
   var label=c.hours===1?"حجز ساعة":c.hours===2?"حجز ساعتين":"حجز "+c.hours+" ساعات";
   return {label:label,price:price,durationMs:c.hours*3600000,
-    note:c.hours*HOURLY_RATE>PACKAGES.daily.price?"بسقف الباقة اليومية 20 ريال":c.hours===1?HOURLY_RATE+" ريال للساعة":HOURLY_RATE+" ريال × "+c.hours+" ساعات"};
+    note:c.hours*rate>PACKAGES.daily.price?"بسقف الباقة اليومية 10 ريال":rate+" ريال/ساعة × "+c.hours+(c.hours===1?" ساعة":" ساعات")};
 }
 function openBooking(d,s){
   if(s.status!=="available"||s.mine){ toast("🔴 هذا الموقف محجوز ولا يمكن حجزه"); return; }
@@ -352,22 +384,45 @@ function openBooking(d,s){
     return '<button class="dur'+(isActive(c)?" active":"")+'" data-choice="package:'+k+'">'
       +PACKAGES[k].name.replace("الباقة ","")+'<small>'+info.price.toLocaleString("en-US")+' ريال</small></button>';
   }).join("");
-  var info0=choiceInfo(choice);
-  var body='<p style="font-weight:800;color:var(--navy);margin-bottom:8px">بالساعة — يُحسب السعر حسب المدة</p>'
+  var info0=choiceInfo(choice,s);
+  var payMethod="mada";
+  var regHtml = customer
+    ? '<div class="contract-note">مسجّل باسم <b>'+esc(customer.name)+'</b> • رقم العميل '+esc(customer.number)+' • لوحة السيارة <b>'+esc(customer.plate)+'</b></div>'
+    : '<p style="font-weight:800;color:var(--navy);margin-bottom:8px">بيانات التسجيل — الاسم ورقم العميل ولوحة السيارة فقط</p>'
+      +'<div class="field"><label for="bkName">الاسم</label><input id="bkName" type="text" placeholder="مثال: محمد عبدالله"></div>'
+      +'<div class="field"><label for="bkNumber">رقم العميل</label><input id="bkNumber" type="tel" inputmode="numeric" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"></div>'
+      +'<div class="field plate-field"><label for="bkPlate">لوحة السيارة</label><input id="bkPlate" type="text" placeholder="مثال: أ ب ج 1234"></div>';
+  var payHtml='<p style="font-weight:800;color:var(--navy);margin-bottom:8px">خيارات الدفع</p>'
+    +'<div class="pay-grid" id="payGrid" role="group" aria-label="خيارات الدفع">'
+    +PAY_METHODS.map(function(m){
+        return '<button type="button" class="pay-opt'+(m.id===payMethod?" active":"")+'" data-pay="'+m.id+'">'+m.name+'<small>'+m.sub+'</small></button>';
+      }).join("")+'</div>';
+  var body=regHtml
+    +'<p style="font-weight:800;color:var(--navy);margin-bottom:8px">بالساعة — '+spotPrice(s)+' ريال/ساعة لهذا الموقف ('+spotTier(s)+')</p>'
     +'<div class="dur-row" id="durRow" style="grid-template-columns:repeat(4,1fr)">'+hourBtns+'</div>'
     +'<p style="font-weight:800;color:var(--navy);margin-bottom:8px">أو باقة Park Pass</p>'
     +'<div class="dur-row" id="packRow">'+packBtns+'</div>'
     +'<div class="total"><span>الإجمالي قبل التأكيد<br><small id="modalNote" style="color:var(--muted);font-weight:700">'+info0.label+" • "+info0.note+'</small></span>'
     +'<span id="modalTotal">'+info0.price.toLocaleString("en-US")+' ريال</span></div>'
-    +'<p style="color:var(--muted);font-size:.9rem;margin-bottom:16px">عند الدفع الإلكتروني يصدر عقدك الإلكتروني موضحًا الموقف وتاريخ انتهائه، مع باركود دخول فوري. (الدفع محاكاة في النموذج الأولي)</p>';
+    +payHtml
+    +'<div class="form-error" id="bkError" role="alert"></div>'
+    +'<p style="color:var(--muted);font-size:.9rem;margin-bottom:16px">عند الدفع يصدر عقدك الإلكتروني موضحًا الموقف ولوحة سيارتك وتاريخ انتهائه، مع باركود دخول فوري. (الدفع محاكاة في النموذج الأولي)</p>';
   openModal("حجز موقف "+s.code+" — "+d.name,
     "منطقة "+s.zone+" • "+typeName(s)+(s.nearEntrance?" • قرب المدخل":"")+" — اختر المدة أو الباقة:",
-    body,"ادفع إلكترونيًا وأصدر العقد والباركود",function(){
-      var info=choiceInfo(choice), now=Date.now();
+    body,"ادفع وأصدر العقد والباركود",function(){
+      if(!customer){
+        var v=validateCustomer(document.getElementById("bkName").value,
+          document.getElementById("bkNumber").value,document.getElementById("bkPlate").value);
+        if(v.error){ var e=document.getElementById("bkError"); e.textContent=v.error; e.classList.add("show"); return; }
+        customer=v.customer; renderCustomer();
+      }
+      var info=choiceInfo(choice,s), now=Date.now();
       s.status="occupied"; s.mine=true; s.heldForMe=false;
       s.remaining=Math.round(info.durationMs/1000);
       var b={id:"PP-"+(bookingSeq++),destId:d.id,spotCode:s.code,extended:false,
-        planLabel:info.label,price:info.price,issued:now,expiry:now+info.durationMs,
+        planLabel:info.label,price:info.price,payMethod:payMethod,
+        custName:customer.name,custNumber:customer.number,plate:customer.plate,
+        issued:now,expiry:now+info.durationMs,
         durationMs:info.durationMs};
       bookings.unshift(b);
       waitlist=waitlist.filter(function(w){return !(w.destId===d.id&&w.spotCode===s.code);});
@@ -382,12 +437,18 @@ function openBooking(d,s){
     choice=parts[0]==="hours"?{kind:"hours",hours:+parts[1]}:{kind:"package",pkg:parts[1]};
     document.querySelectorAll("[data-choice]").forEach(function(x){x.classList.remove("active");});
     btn.classList.add("active");
-    var info=choiceInfo(choice);
+    var info=choiceInfo(choice,s);
     document.getElementById("modalTotal").textContent=info.price.toLocaleString("en-US")+" ريال";
     document.getElementById("modalNote").textContent=info.label+" • "+info.note;
   }
   document.getElementById("durRow").addEventListener("click",onPick);
   document.getElementById("packRow").addEventListener("click",onPick);
+  document.getElementById("payGrid").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-pay]"); if(!btn) return;
+    payMethod=btn.getAttribute("data-pay");
+    document.querySelectorAll("[data-pay]").forEach(function(x){x.classList.remove("active");});
+    btn.classList.add("active");
+  });
 }
 /* ===== العقد الإلكتروني وباركود الدخول ===== */
 function barcodeSVG(code){
@@ -413,6 +474,9 @@ function openContract(b){
     +'<div><small>الباقة / المدة</small><b>'+b.planLabel+' — '+b.price.toLocaleString("en-US")+' ريال</b></div>'
     +'<div><small>الموقع</small><b>'+d.name+'</b></div>'
     +'<div><small>الموقف</small><b>'+s.code+' • منطقة '+s.zone+' • '+typeName(s)+'</b></div>'
+    +(b.plate?'<div><small>الاسم / رقم العميل</small><b>'+esc(b.custName||"")+' • '+esc(b.custNumber||"")+'</b></div>'
+      +'<div><small>لوحة السيارة</small><b>'+esc(b.plate)+'</b></div>':"")
+    +'<div><small>طريقة الدفع</small><b>'+payName(b.payMethod||"mada")+'</b></div>'
     +'<div><small>تاريخ الإصدار</small><b>'+fmtDate(b.issued)+'</b></div>'
     +'<div><small>تاريخ انتهاء العقد</small><b>'+fmtDate(b.expiry)+'</b></div>'
     +'</div>'
@@ -460,6 +524,110 @@ function cancelBooking(b){
   refreshAll(); toast("تم إلغاء حجز موقف "+s.code+" وأصبح متاحًا لغيرك");
 }
 
+/* ===== التسجيل السريع: الاسم + رقم العميل + لوحة السيارة فقط ===== */
+function renderCustomer(){
+  var done=document.getElementById("regDone");
+  if(!customer){ done.className="reg-done"; done.innerHTML=""; return; }
+  done.className="reg-done show";
+  done.innerHTML="✅ تم التسجيل بنجاح، أهلًا "+esc(customer.name)
+    +'<br><span class="plate">'+esc(customer.plate)+'</span>'
+    +"<br>رقم العميل: "+esc(customer.number)
+    +" — يمكنك الآن حجز أي موقف أخضر، وستظهر لوحتك في عقدك الإلكتروني."
+    +'<br><button type="button" class="btn btn-ghost btn-sm" id="regEdit" style="margin-top:10px">تعديل البيانات</button>';
+  document.getElementById("regEdit").addEventListener("click",function(){
+    document.getElementById("regName").value=customer.name;
+    document.getElementById("regNumber").value=customer.number;
+    document.getElementById("regPlate").value=customer.plate;
+    document.getElementById("regName").focus();
+  });
+}
+document.getElementById("regForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var v=validateCustomer(document.getElementById("regName").value,
+    document.getElementById("regNumber").value,document.getElementById("regPlate").value);
+  var err=document.getElementById("regError");
+  if(v.error){ err.textContent=v.error; err.classList.add("show"); return; }
+  err.classList.remove("show");
+  customer=v.customer; renderCustomer();
+  toast("✅ تم التسجيل — أهلًا "+customer.name+"، لوحة سيارتك "+customer.plate);
+  notify("تم التسجيل السريع","سجّلت باسم "+customer.name+" ورقم العميل "+customer.number+" ولوحة السيارة "+customer.plate+".");
+});
+
+/* ===== التنبؤ بأوقات الذروة ===== */
+var FC_HOURS=[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23];
+var FC_PROFILE={
+  raghadan:[10,15,25,35,45,55,65,70,68,60,55,60,70,80,88,92,85,70],
+  hospital:[35,60,85,92,90,85,78,70,62,55,50,48,45,42,38,32,28,22],
+  mall:[5,8,15,25,35,45,55,60,58,55,60,70,82,90,94,92,85,70],
+  university:[15,45,80,92,95,90,85,78,65,50,38,30,22,18,15,12,10,8],
+  park:[12,20,30,40,48,55,60,58,52,55,65,75,85,90,88,80,65,45],
+  compound:[70,55,35,25,20,18,20,25,35,48,60,72,82,88,92,94,95,93]
+};
+var FC_WEEKEND={raghadan:10,hospital:-15,mall:8,university:-45,park:12,compound:5};
+var fcDestId="raghadan", fcWeekend=false;
+function forecastFor(destId,weekend){
+  var base=FC_PROFILE[destId]||FC_PROFILE.raghadan;
+  var adj=weekend?(FC_WEEKEND[destId]||0):0;
+  return base.map(function(pct,i){
+    return {hour:FC_HOURS[i],pct:Math.max(3,Math.min(98,pct+adj))};
+  });
+}
+function peakWindow(fc){
+  var best=0,bestAvg=-1;
+  for(var i=0;i+2<fc.length;i++){
+    var avg=(fc[i].pct+fc[i+1].pct+fc[i+2].pct)/3;
+    if(avg>bestAvg){ bestAvg=avg; best=i; }
+  }
+  return {start:fc[best].hour,end:fc[best+2].hour+1,avg:Math.round(bestAvg),from:best,to:best+2};
+}
+function fmtHour(h){
+  if(h===12) return "12 ظهرًا";
+  if(h<12) return h+" صباحًا";
+  if(h<=16) return (h-12)+" عصرًا";
+  return (h-12)+" مساءً";
+}
+function peakLabel(destId,weekend){
+  var pk=peakWindow(forecastFor(destId,weekend));
+  return fmtHour(pk.start)+" – "+fmtHour(pk.end);
+}
+function renderForecast(){
+  var sel=document.getElementById("fcDest");
+  if(!sel.options.length){
+    sel.innerHTML=DESTS.map(function(d){
+      return '<option value="'+d.id+'">'+d.icon+" "+d.name+"</option>";
+    }).join("");
+    sel.value=fcDestId;
+  }
+  var d=destById(fcDestId), fc=forecastFor(fcDestId,fcWeekend), pk=peakWindow(fc);
+  document.getElementById("fcBars").innerHTML=fc.map(function(x,i){
+    var cls=x.pct>=75?"high":x.pct>=50?"mid":"";
+    if(i>=pk.from&&i<=pk.to) cls+=" peak";
+    return '<div class="fc-col" title="'+fmtHour(x.hour)+" — إشغال متوقع "+x.pct+'%">'
+      +'<span class="fc-val">'+x.pct+'%</span>'
+      +'<div class="fc-bar '+cls+'" style="height:'+Math.round(x.pct*0.88)+'%"></div></div>';
+  }).join("");
+  document.getElementById("fcHours").innerHTML=fc.map(function(x){
+    return "<span>"+(x.hour>12?x.hour-12:x.hour)+"</span>";
+  }).join("");
+  var quiet=fc.slice(0,fc.length-1).reduce(function(a,x){return x.pct<a.pct?x:a;},fc[0]);
+  var av=availSpots(d).length;
+  document.getElementById("fcSummary").innerHTML=
+    '<div class="fc-sum"><small>🔴 نافذة الذروة المتوقعة</small><b>'+fmtHour(pk.start)+" – "+fmtHour(pk.end)+'</b>'
+    +"<p>إشغال متوقع بنحو "+pk.avg+"% في "+d.name+" "+(fcWeekend?"في عطلة نهاية الأسبوع":"في أيام الأسبوع")+". احجز موقفك قبلها لتضمن مكانك.</p></div>"
+    +'<div class="fc-sum"><small>🟢 أهدأ وقت للوصول</small><b>نحو '+fmtHour(quiet.hour)+'</b>'
+    +"<p>إشغال متوقع بنحو "+quiet.pct+"% فقط — الوصول في هذا الوقت أسهل وأسرع.</p></div>"
+    +'<div class="fc-sum"><small>🅿️ الحالة الآن</small><b>'+av+" موقف شاغر من "+d.spots.length+'</b>'
+    +"<p>"+(av===0?"الوجهة ممتلئة الآن — ادخل قائمة الانتظار أو اسأل المساعد عن بدائل."
+      :"احجز موقفًا أخضر من مخطط "+d.name+" قبل أن تبدأ الذروة.")+"</p></div>";
+}
+document.getElementById("fcDest").addEventListener("change",function(e){ fcDestId=e.target.value; renderForecast(); });
+document.getElementById("fcWeekday").addEventListener("click",function(){
+  fcWeekend=false; this.classList.add("active");
+  document.getElementById("fcWeekend").classList.remove("active"); renderForecast(); });
+document.getElementById("fcWeekend").addEventListener("click",function(){
+  fcWeekend=true; this.classList.add("active");
+  document.getElementById("fcWeekday").classList.remove("active"); renderForecast(); });
+
 /* ===== لوحة التحكم ===== */
 function renderDashboard(){
   var mb=document.getElementById("myBookings");
@@ -467,7 +635,7 @@ function renderDashboard(){
     var d=destById(b.destId), s=spotByCode(d,b.spotCode);
     return '<div class="booking"><div class="info"><span class="code">'+b.id+'</span> <span class="tag tag-green">عقد سارٍ</span> <span class="tag tag-sky">'+b.planLabel+'</span>'
       +'<h4>'+d.name+' • موقف '+s.code+'</h4>'
-      +'<p>منطقة '+s.zone+' • '+typeName(s)+' • ينتهي العقد '+fmtDate(b.expiry)+' (بعد <b class="countdown" data-booking-timer="'+b.id+'">'+fmt(s.remaining)+'</b>)</p></div>'
+      +'<p>منطقة '+s.zone+' • '+typeName(s)+(b.plate?' • لوحة '+esc(b.plate):"")+' • دفع '+payName(b.payMethod||"mada")+' • ينتهي العقد '+fmtDate(b.expiry)+' (بعد <b class="countdown" data-booking-timer="'+b.id+'">'+fmt(s.remaining)+'</b>)</p></div>'
       +'<div class="actions"><button class="btn btn-navy btn-sm" data-contract="'+b.id+'">▦ العقد والباركود</button>'
       +'<button class="btn btn-sky btn-sm" data-extend="'+b.id+'"'+(b.extended?" disabled":"")+'>'+(b.extended?"تم التمديد ✓":"➕ تمديد 30 دقيقة")+'</button>'
       +'<button class="btn btn-ghost btn-sm" data-cancel="'+b.id+'">إلغاء</button></div></div>';
@@ -581,7 +749,7 @@ function updateHeroTimer(){
   var n=nearestFreeing(destById("raghadan"));
   document.getElementById("heroTimer").textContent=n?fmt(n.remaining):"--:--";
 }
-function refreshAll(){ renderDests(); renderDetail(); renderDashboard(); renderHero(); renderManager(); }
+function refreshAll(){ renderDests(); renderDetail(); renderDashboard(); renderHero(); renderManager(); renderForecast(); }
 
 /* ===== العدّادات الحية ===== */
 setInterval(function(){
@@ -640,7 +808,7 @@ function alternativesText(excludeId){
     .sort(function(a,b){return availSpots(b).length-availSpots(a).length;});
   if(!list.length) return "للأسف كل الوجهات ممتلئة حاليًا. أنصحك بالدخول في قائمة الانتظار وسأنبّهك فور فراغ أي موقف.";
   return list.slice(0,3).map(function(d){
-    return "• "+d.icon+" "+d.name+": "+availSpots(d).length+" موقف شاغر الآن (يومي 20 ريال)";
+    return "• "+d.icon+" "+d.name+": "+availSpots(d).length+" موقف شاغر الآن (1–3 ريال/ساعة)";
   }).join("\n");
 }
 function aiAnswer(q){
@@ -664,7 +832,7 @@ function aiAnswer(q){
       : target.name+" ممتلئة حاليًا بالكامل. هذه بدائل مشابهة فيها مواقف شاغرة الآن:";
     return head+"\n"+alternativesText(target.id)+"\nأو ادخل قائمة انتظار "+target.name+" وسأنبّهك فور فراغ موقف.";
   }
-  if(/يفرغ|أقرب|اقرب|متى/.test(q)){
+  if(/يفرغ|أقرب|اقرب/.test(q) && !/ذروة|ازدحام/.test(q)){
     var d2=mentioned||destById(selectedDestId);
     var n=nearestFreeing(d2);
     if(!n) return "كل مواقف "+d2.name+" شاغرة الآن، احجز مباشرة من المخطط.";
@@ -687,11 +855,20 @@ function aiAnswer(q){
   }
   if(/انتظار/.test(q))
     return "قائمة الانتظار تعمل هكذا: اضغط أي موقف محجوز في المخطط لترى كم باقي على انتهاء حجزه، ثم اختر «احجز دورك بعده». عند فراغه فعليًا يصلك إشعار فوري ويُحفظ لك مؤقتًا لتؤكد حجزك.\nحاليًا لديك "+waitlist.length+" في قائمة الانتظار.";
+  if(/ذروة|ازدحام|تنبؤ|زحمة|أفضل وقت|افضل وقت/.test(q)){
+    var fd=mentioned||destById(selectedDestId);
+    var fpk=peakWindow(forecastFor(fd.id,false)), wpk=peakWindow(forecastFor(fd.id,true));
+    return "📈 التنبؤ بأوقات الذروة في "+fd.name+":\n• أيام الأسبوع: الذروة "+fmtHour(fpk.start)+" – "+fmtHour(fpk.end)+" (إشغال متوقع نحو "+fpk.avg+"%).\n• عطلة نهاية الأسبوع: الذروة "+fmtHour(wpk.start)+" – "+fmtHour(wpk.end)+" (نحو "+wpk.avg+"%).\nأنصحك بالحجز قبل الذروة أو الوصول في الأوقات الهادئة — التفاصيل ساعة بساعة في قسم «التنبؤ بأوقات الذروة».";
+  }
+  if(/دفع|مدى|apple|visa|فيزا|ماستر|stc/.test(q))
+    return "خيارات الدفع المتاحة: مدى، Apple Pay، Visa، Mastercard، وSTC Pay. تختار طريقتك عند تأكيد الحجز، وتظهر في عقدك الإلكتروني.";
+  if(/تسجيل|أسجل|اسجل|لوحة|رقم العميل/.test(q))
+    return "التسجيل بثلاثة أشياء فقط: اسمك، رقم العميل، ولوحة سيارتك — بدون بريد أو كلمة مرور. سجّل من قسم «التسجيل السريع» أو عند تأكيد أول حجز، وستظهر لوحتك في عقدك الإلكتروني.";
   if(/سعر|باقة|كم|ريال/.test(q))
-    return "باقات Park Pass: اليومية 20 ريال بدل 35–40 ريال بالساعة، الشهرية 350 ريال بتوفير حتى 40%، والسنوية 3,600 ريال أي 300 ريال شهريًا. وتقدر تحجز بالساعة أيضًا ("+HOURLY_RATE+" ريال/ساعة بسقف اليومي) — كلها بعقد إلكتروني وباركود دخول فوري.";
+    return "أسعارنا غير مبالغ فيها: الموقف العادي 1 ريال/ساعة، الشحن الكهربائي 2 ريال/ساعة، وأغلى موقف مميز قرب المدخل 3 ريال/ساعة فقط. والباقات: اليومية 10 ريال، الشهرية 120 ريال، والسنوية 1,200 ريال (100 ريال شهريًا) — كلها بعقد إلكتروني وباركود دخول فوري، والدفع بمدى أو Apple Pay أو Visa أو Mastercard أو STC Pay.";
   if(mentioned){
     var av2=availSpots(mentioned).length, n2=nearestFreeing(mentioned);
-    return mentioned.icon+" "+mentioned.name+": "+av2+" موقف شاغر من أصل "+mentioned.spots.length+" الآن، والباقة اليومية 20 ريال."
+    return mentioned.icon+" "+mentioned.name+": "+av2+" موقف شاغر من أصل "+mentioned.spots.length+" الآن، والأسعار 1–3 ريال/ساعة، والذروة المتوقعة "+peakLabel(mentioned.id,false)+"."
       +(n2?"\nأقرب موقف سيفرغ: "+n2.code+" بعد نحو "+fmtWords(n2.remaining)+".":"")
       +(av2===0?"\nالوجهة ممتلئة — بدائل مشابهة:\n"+alternativesText(mentioned.id):"\nاضغط «عرض المواقف والحجز» في بطاقتها لترى المخطط وتحجز موقفك بالتحديد.");
   }
