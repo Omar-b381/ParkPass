@@ -99,7 +99,6 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .dest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .dest{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .dest-head{display:flex;gap:14px;align-items:flex-start}
-.dest-ic{width:54px;height:54px;border-radius:15px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:1.5rem;flex:none}
 .dest h3{font-size:1.12rem;font-weight:900}
 .dest .area{color:var(--sky);font-weight:800;font-size:.88rem}
 .dest .status{margin-inline-start:auto}
