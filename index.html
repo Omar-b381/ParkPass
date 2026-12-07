@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Park Pass — موقفك محجوز … ووقتك محفوظ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <nav class="nav" aria-label="التنقل الرئيسي">
+    <a class="logo" href="#home"><span class="logo-mark">P</span><span>Park Pass<small>موقفك محجوز … ووقتك محفوظ</small></span></a>
+    <div class="nav-links">
+      <a href="#home">الرئيسية</a>
+      <a href="#browse">الوجهات</a>
+      <a href="#packages">الباقات</a>
+      <a href="#journey">رحلة العميل</a>
+      <a href="#launch">خطة الإطلاق</a>
+      <a href="#dashboard">لوحة التحكم <span class="badge-dot" id="navBadge">2</span></a>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="#dashboard">حجوزاتي</a>
+      <a class="btn btn-navy" href="#browse">احجز موقفك ←</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="hero-pill"><i></i> Park Pass • نموذج أولي تفاعلي</span>
+      <h1>موقفك محجوز … <span class="hl">ووقتك محفوظ</span></h1>
+      <p class="lead">اختر وجهتك — جامعة، مستشفى، مجمع سكني، أو مكان سياحي مثل غابة رغدان — وشوف مخطط مواقفها والشاغر منها بالتحديد، وادفع إلكترونيًا ليصدر عقدك الإلكتروني وباركود دخولك الفوري. وإذا امتلأت المواقف، المساعد الذكي يقترح بدائل مشابهة أو يحجز دورك في قائمة الانتظار.</p>
+      <div class="hero-cta">
+        <a class="btn btn-sky" href="#browse">🅿️ احجز موقفك الآن</a>
+        <a class="btn btn-light" href="#packages">الباقات من 20 ريال يوميًا</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><b id="statAvail">–</b><small>موقف شاغر الآن في الأمثلة</small></div>
+        <div class="hstat"><b><span>20</span> ريال / يوم</b><small>بدل 35–40 ريال بالساعة</small></div>
+        <div class="hstat"><b>دخول <span>فوري</span></b><small>بمسح الباركود عند البوابة</small></div>
+      </div>
+    </div>
+    <div class="live-card" aria-label="بطاقة موقف مباشر لمثال غابة رغدان">
+      <div class="live-top">
+        <span class="tag tag-green">● متصل الآن</span>
+        <b style="color:var(--muted);font-size:.9rem">مثال مباشر: غابة رغدان</b>
+        <span class="dots"><i style="background:#34d399"></i><i style="background:#fbbf24"></i><i style="background:#fb7185"></i></span>
+      </div>
+      <div class="live-main">
+        <div class="row">
+          <div><h3>مواقف غابة رغدان</h3><small>أقرب موقف سيفرغ خلال</small></div>
+          <span class="timer-chip" id="heroTimer">--:--</span>
+        </div>
+        <div class="live-nums">
+          <div><b id="heroAvail">–</b><small>موقف متاح الآن</small></div>
+          <div><b id="heroOcc">–</b><small>موقف محجوز</small></div>
+        </div>
+        <div class="mini-grid" id="miniGrid" aria-hidden="true"></div>
+      </div>
+      <div class="live-foot">
+        <span>🧾 عقد إلكتروني + باركود دخول</span>
+        <a href="#detail">افتح المخطط الكامل ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="kicker">الميزة التنافسية وآلية التشغيل</span>
+      <h2>لماذا Park Pass؟</h2>
+    </div>
+    <div class="feat-grid">
+      <article class="feat"><div class="ic" style="background:#e0f2fe">🗺️</div><h3>موقع الموقف بالتحديد</h3><p>لكل وجهة مخطط مواقفها بنفس الأسلوب: أخضر متاح يُحجز بالضغط عليه مباشرة، وأحمر محجوز لا يُحجز، وأزرق لذوي الإعاقة.</p></article>
+      <article class="feat"><div class="ic" style="background:#e7f7ec">▦</div><h3>دخول فوري بالباركود</h3><p>بعد الدفع الإلكتروني يصدر عقد إلكتروني يوضح موقفك وتاريخ انتهائه، مع باركود تمسحه عند البوابة لتدخل فورًا.</p></article>
+      <article class="feat"><div class="ic" style="background:#fef4e0">🔔</div><h3>تنبيه قبل الانتهاء وتجديد</h3><p>عدّاد حي لكل حجز، وتنبيه قبل انتهاء عقدك لتجدّد من التطبيق — أو ادخل قائمة الانتظار إذا امتلأت المواقف.</p></article>
+      <article class="feat"><div class="ic" style="background:#f3e8ff">🤖</div><h3>مساعد ذكي يقترح البدائل</h3><p>اسأله عن أماكن مشابهة لوجهتك إذا اكتملت، أو عن أقرب موقف سيفرغ، أو مواقف الشحن الكهربائي وذوي الإعاقة.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="audiences" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="kicker">الفئات المستهدفة</span>
+      <h2>لمن صُمّم Park Pass؟</h2>
+      <p>كل من يصل إلى وجهته يوميًا ويضيع وقته في البحث عن موقف.</p>
+    </div>
+    <div class="feat-grid">
+      <article class="feat"><div class="ic" style="background:#e0f2fe">🎓</div><h3>طلاب الجامعات</h3><p>موقف محجوز قرب كليتك قبل محاضرتك، بباقة شهرية أو سنوية تناسب الفصل الدراسي كاملًا.</p></article>
+      <article class="feat"><div class="ic" style="background:#e7f7ec">🏢</div><h3>موظفو القطاعات الحكومية والخاصة</h3><p>وصول بلا تأخير: موقفك بانتظارك كل صباح ودخولك بالباركود في ثوانٍ.</p></article>
+      <article class="feat"><div class="ic" style="background:#fdecec">🏥</div><h3>موظفو المستشفيات</h3><p>مناوبات طويلة بلا قلق على الموقف، وتنبيه قبل انتهاء عقدك لتجدّد وأنت في عملك.</p></article>
+      <article class="feat"><div class="ic" style="background:#fef4e0">🏘️</div><h3>سكان المجمعات السكنية</h3><p>موقف ثابت قرب سكنك بعقد إلكتروني واضح، ومواقف زوار تُحجز بالساعة عند الحاجة.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="browse" style="padding-top:10px">
+  <div class="wrap">
+    <div class="dir-top">
+      <div class="sec-head" style="margin:0">
+        <span class="kicker">وجهات مثال — غابة رغدان واحدة منها</span>
+        <h2>اختر وجهتك واحجز موقفك عن بُعد</h2>
+      </div>
+      <label class="search-box"><span aria-hidden="true">🔍</span><input id="searchInput" type="search" placeholder="ابحث باسم الوجهة أو المنطقة..." aria-label="بحث عن وجهة"></label>
+    </div>
+    <div class="chips" id="filterChips" role="group" aria-label="فلترة الوجهات">
+      <button class="chip active" data-filter="all">الكل</button>
+      <button class="chip" data-filter="available">متاح الآن</button>
+      <button class="chip" data-filter="accessible">ذوي إعاقة ♿</button>
+      <button class="chip" data-filter="ev">شحن كهربائي ⚡</button>
+      <button class="chip" data-filter="entrance">قريب من المدخل</button>
+      <button class="chip" data-filter="full">ممتلئ / قائمة انتظار</button>
+    </div>
+    <div class="dest-grid" id="destGrid"></div>
+  </div>
+</section>
+
+<section class="detail-sec" id="detail">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">المخطط التفاعلي</span>
+      <h2 id="detailTitle">مواقف غابة رغدان</h2>
+      <p id="detailSub">اضغط أي موقف لعرض حالته والوقت المتبقي على حجزه، ثم احجزه أو ادخل قائمة الانتظار بعده.</p>
+    </div>
+    <div class="detail-grid">
+      <div>
+        <div class="plan-box" id="planBox"></div>
+        <div class="legend">
+          <span><i style="background:var(--green)"></i>متاح</span>
+          <span><i style="background:var(--red)"></i>محجوز</span>
+          <span><i style="background:var(--amber)"></i>يفرغ قريبًا (أقل من 15 دقيقة)</span>
+          <span><i style="background:#2563eb"></i>ذوي إعاقة ♿</span>
+          <span>⚡ شحن كهربائي</span>
+        </div>
+        <div class="spot-panel" id="spotPanel"></div>
+      </div>
+      <div id="zones"></div>
+    </div>
+  </div>
+</section>
+
+<section id="ai">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">المساعد الذكي</span>
+      <h2>اسأل الذكاء الاصطناعي عن موقفك</h2>
+      <p>إذا اكتملت مواقف وجهتك، يقترح عليك أماكن مشابهة قريبة فيها مواقف شاغرة، ويخبرك بأقرب موقف سيفرغ ومتى.</p>
+    </div>
+    <div class="ai-grid">
+      <div class="ai-points">
+        <div class="ai-point"><span class="ic">🧭</span><div><h3>بدائل مشابهة عند الاكتمال</h3><p>«غابة رغدان ممتلئة؟» — يقترح وجهات مشابهة في الباحة مع عدد مواقفها الشاغرة الآن.</p></div></div>
+        <div class="ai-point"><span class="ic">⏳</span><div><h3>متى يفرغ أقرب موقف؟</h3><p>يحسب من عدّادات الحجوزات الحية أقرب موقف سينتهي حجزه، لتقرر الانتظار أو الحجز بعده.</p></div></div>
+        <div class="ai-point"><span class="ic">🔔</span><div><h3>تنبيه قائمة الانتظار</h3><p>يراقب الموقف الذي تنتظره ويرسل لك إشعارًا لحظة فراغه لتؤكد حجزك فورًا.</p></div></div>
+        <div class="ai-point"><span class="ic">➕</span><div><h3>تمديد قصير لحجزك</h3><p>تحتاج وقتًا إضافيًا؟ مدّد حجزك 30 دقيقة من لوحة التحكم ما لم يكن أحد بانتظار موقفك.</p></div></div>
+      </div>
+      <div class="ai-card">
+        <div class="ai-head"><span class="avatar">🤖</span><div><b>مساعد المواقف الذكي</b><small>● متصل — يقرأ حالة المواقف الحية</small></div></div>
+        <div class="chat" id="chatBox" aria-live="polite"></div>
+        <div class="quick" id="quickRow">
+          <button data-q="وين ألقى موقف متاح الآن؟">وين ألقى موقف متاح الآن؟</button>
+          <button data-q="إذا غابة رغدان ممتلئة، وش البدائل المشابهة؟">بدائل مشابهة لرغدان</button>
+          <button data-q="متى يفرغ أقرب موقف في غابة رغدان؟">متى يفرغ أقرب موقف؟</button>
+          <button data-q="أحتاج موقف ذوي إعاقة أو شحن كهربائي">♿ / ⚡ مواقف خاصة</button>
+          <button data-q="كم أسعار الباقات؟">كم أسعار الباقات؟</button>
+          <button data-q="كيف أمدد حجزي؟">كيف أمدد حجزي؟</button>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" placeholder="اسأل عن وجهة أو موقف..." aria-label="سؤال للمساعد الذكي" autocomplete="off">
+          <button class="btn btn-sky" type="submit">إرسال</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="packages" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="kicker">الأسعار والباقات</span>
+      <h2>باقات Park Pass</h2>
+      <p>يوم كامل بـ20 ريال بدل 35–40 ريال بالساعة، وباقات شهرية وسنوية لمن يصل إلى وجهته كل يوم. كل باقة تشمل عقدًا إلكترونيًا وباركود دخول فوري.</p>
+    </div>
+    <div class="pack-grid">
+      <article class="pack">
+        <span class="tag tag-gray">ليوم واحد</span>
+        <h3>الباقة اليومية</h3>
+        <p class="sub">موقفك محجوز ليوم كامل بدل دفع 35–40 ريال عن كل ساعة.</p>
+        <div class="amount">20 <small>ريال / يوم</small></div>
+        <ul><li>حجز موقف محدد من مخطط الوجهة</li><li>عقد إلكتروني يوضح الموقف وتاريخ الانتهاء</li><li>دخول فوري بمسح الباركود</li><li>تنبيه قبل انتهاء العقد وإمكانية التجديد</li></ul>
+        <button class="btn btn-navy pack-btn" data-pack="daily">اختر الباقة اليومية</button>
+      </article>
+      <article class="pack featured">
+        <span class="flag">وفّر حتى 40%</span>
+        <span class="tag" style="background:rgba(255,255,255,.15);color:#bae6fd">الأكثر طلبًا</span>
+        <h3>الباقة الشهرية</h3>
+        <p class="sub">موقف ثابت في موقعك طوال الشهر بتوفير يصل إلى 40% مقارنة باليومي.</p>
+        <div class="amount">350 <small>ريال / شهر</small></div>
+        <ul><li>موقف محجوز لك طوال الشهر</li><li>عقد إلكتروني وباركود دخول فوري</li><li>تنبيه قبل انتهاء العقد وتجديد من التطبيق</li><li>دعم فني وتقييم للتجربة</li></ul>
+        <button class="btn btn-sky pack-btn" data-pack="monthly">اختر الباقة الشهرية</button>
+      </article>
+      <article class="pack">
+        <span class="tag tag-gray">أفضل قيمة</span>
+        <h3>الباقة السنوية</h3>
+        <p class="sub">سنة كاملة من راحة البال: 3,600 ريال أي 300 ريال شهريًا فقط.</p>
+        <div class="amount">3,600 <small>ريال / سنة</small></div>
+        <ul><li>موقف محجوز لك طوال السنة</li><li>300 ريال شهريًا بدل 350 في الشهرية</li><li>عقد إلكتروني وباركود دخول فوري</li><li>تنبيه قبل الانتهاء وتجديد وأولوية دعم</li></ul>
+        <button class="btn btn-navy pack-btn" data-pack="yearly">اختر الباقة السنوية</button>
+      </article>
+    </div>
+    <p style="text-align:center;color:var(--muted);margin-top:18px">تحتاج ساعات فقط؟ عند حجز أي موقف أخضر تظهر خيارات بالساعة (ساعة، ساعتين، 3 ساعات…) ويُحسب السعر حسب المدة قبل التأكيد.</p>
+  </div>
+</section>
+
+<section id="journey">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="kicker">رحلة العميل</span>
+      <h2>من التحميل إلى الدخول في 7 خطوات</h2>
+    </div>
+    <div class="journey-grid">
+      <article class="step"><span class="num">1</span><h3>تحميل التطبيق</h3><p>حمّل Park Pass وأنشئ حسابك في دقائق.</p></article>
+      <article class="step"><span class="num">2</span><h3>اختيار الموقع والباقة</h3><p>اختر وجهتك وموقفك من المخطط، ثم المدة: بالساعة أو يومي أو شهري أو سنوي.</p></article>
+      <article class="step"><span class="num">3</span><h3>دفع إلكتروني</h3><p>ادفع إلكترونيًا داخل التطبيق ويظهر لك السعر النهائي قبل التأكيد.</p></article>
+      <article class="step"><span class="num">4</span><h3>إصدار عقد وباركود</h3><p>يصدر عقدك الإلكتروني موضحًا الموقف وتاريخ انتهائه، مع باركود الدخول.</p></article>
+      <article class="step"><span class="num">5</span><h3>دخول بالباركود</h3><p>امسح الباركود عند البوابة وادخل فورًا إلى موقفك المحجوز.</p></article>
+      <article class="step"><span class="num">6</span><h3>تنبيه قبل انتهاء العقد وتجديد</h3><p>يصلك تنبيه قبل انتهاء عقدك، وتجدّد بضغطة دون إعادة الحجز من الصفر.</p></article>
+      <article class="step"><span class="num">7</span><h3>تقييم ودعم فني</h3><p>قيّم تجربتك بعد كل زيارة، وفريق الدعم الفني جاهز عند أي ملاحظة.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="launch" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="kicker">خطة الإطلاق</span>
+      <h2>نبدأ صغيرًا… ثم نتوسع بثقة</h2>
+    </div>
+    <div class="launch-grid">
+      <article class="phase">
+        <span class="tag tag-sky">المرحلة الأولى • التجربة</span>
+        <div class="big">شهر واحد <small>في موقع واحد</small></div>
+        <p>تجربة تشغيلية لمدة شهر في موقع واحد — جامعة أو مستشفى — لقياس الإقبال وضبط تجربة الحجز والدخول بالباركود.</p>
+        <ul><li>موقع تجريبي واحد: جامعة أو مستشفى</li><li>قياس رضا العملاء وتقييماتهم</li><li>تحسين التجربة قبل التوسع</li></ul>
+      </article>
+      <article class="phase official">
+        <span class="tag" style="background:rgba(255,255,255,.15);color:#bae6fd">المرحلة الثانية • الإطلاق الرسمي</span>
+        <div class="big">3 مواقع <small>بإجمالي 200 موقف شريك</small></div>
+        <p>إطلاق رسمي في 3 مواقع شريكة بإجمالي 200 موقف، بنفس تجربة العقد الإلكتروني والباركود والباقات.</p>
+        <ul><li>3 مواقع إطلاق رسمي</li><li>200 موقف شريك إجمالًا</li><li>باقات يومية وشهرية وسنوية</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="dash-sec" id="dashboard">
+  <div class="wrap">
+    <div class="dir-top">
+      <div class="sec-head" style="margin:0">
+        <span class="kicker">إدارة الحجوزات والعمليات</span>
+        <h2>لوحة التحكم التفاعلية</h2>
+      </div>
+      <div class="toggle" role="group" aria-label="تبديل واجهة لوحة التحكم">
+        <button id="tabClient" class="active">👤 واجهة العميل</button>
+        <button id="tabManager">🅿️ واجهة مدير المواقف</button>
+      </div>
+    </div>
+
+    <div id="clientView" class="dash-grid">
+      <div class="panel">
+        <h3>📅 حجوزاتي <button class="panel-link" id="newBookingBtn">+ حجز موقف جديد</button></h3>
+        <div id="myBookings"></div>
+        <h3 style="margin-top:26px">⏳ قائمة انتظاري</h3>
+        <div id="myWaitlist"></div>
+      </div>
+      <div>
+        <div class="panel">
+          <h3>🔔 التنبيهات الآلية</h3>
+          <div id="notifList"></div>
+        </div>
+        <div class="help-card">
+          <h3>قيّم تجربتك واطلب الدعم</h3>
+          <p>بعد كل زيارة قيّم تجربتك، وإذا احتجت مساعدة فالدعم الفني والمساعد الذكي جاهزان.</p>
+          <div class="rate-row" id="rateRow" role="group" aria-label="تقييم التجربة بالنجوم">
+            <button data-rate="1" aria-label="نجمة واحدة">★</button><button data-rate="2" aria-label="نجمتان">★</button><button data-rate="3" aria-label="ثلاث نجوم">★</button><button data-rate="4" aria-label="أربع نجوم">★</button><button data-rate="5" aria-label="خمس نجوم">★</button>
+            <span id="rateLabel">اضغط لتقييم تجربتك</span>
+          </div>
+          <button class="btn" id="helpBtn">الدعم الفني: اسأل المساعد الذكي</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="managerView" class="dash-grid" hidden>
+      <div class="panel">
+        <h3>📊 إشغال الوجهات الآن</h3>
+        <div id="managerBars"></div>
+      </div>
+      <div class="panel">
+        <h3>🧭 ملخص التشغيل</h3>
+        <div class="stat-row">
+          <div class="stat-box"><b id="mgrAvail">–</b><small>شاغر الآن</small></div>
+          <div class="stat-box"><b id="mgrOcc">–</b><small>محجوز</small></div>
+          <div class="stat-box"><b id="mgrWait">–</b><small>في الانتظار</small></div>
+        </div>
+        <div id="managerFeed"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="#home" style="color:#fff"><span class="logo-mark">P</span><span>Park Pass<small style="color:#a9c4da">موقفك محجوز … ووقتك محفوظ</small></span></a>
+        <p style="margin-top:14px">تطبيق حجز مواقف: اختر موقعك وباقتك، ادفع إلكترونيًا، واستلم عقدًا إلكترونيًا وباركود دخول فوري — لطلاب الجامعات وموظفي القطاعات والمستشفيات وسكان المجمعات السكنية.</p>
+      </div>
+      <div>
+        <h3>روابط سريعة</h3>
+        <div class="foot-links">
+          <a href="#home">الرئيسية</a>
+          <a href="#browse">تصفح الوجهات والمواقف</a>
+          <a href="#ai">المساعد الذكي</a>
+          <a href="#packages">الباقات والأسعار</a>
+          <a href="#journey">رحلة العميل</a>
+          <a href="#launch">خطة الإطلاق</a>
+          <a href="#dashboard">لوحة التحكم</a>
+        </div>
+      </div>
+      <div>
+        <h3>بيانات المشروع</h3>
+        <div class="foot-note"><b>نموذج أولي تفاعلي</b> لتطبيق Park Pass — الوجهات المعروضة أمثلة (غابة رغدان مكان سياحي وهي مثال واحد بجانب المستشفى والجامعة وغيرها)، والدفع والعقود محاكاة داخل الصفحة دون دفع أو تسجيل حقيقي.</div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Park Pass — موقفك محجوز … ووقتك محفوظ (نموذج أولي للعرض والتقييم).</span>
+      <span>جميع الأسعار بالريال السعودي (SAR)</span>
+    </div>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">تأكيد الحجز</h3>
+    <p class="sub" id="modalSub"></p>
+    <div id="modalBody"></div>
+    <div class="btns">
+      <button class="btn btn-ghost" id="modalCancel">إلغاء</button>
+      <button class="btn btn-sky" id="modalConfirm">تأكيد</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+
+
+
+
+
+<script src="script.js"></script>
+</body>
+</html>
