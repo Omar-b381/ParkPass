@@ -22,37 +22,58 @@ function makeSpots(zones, perZone, occRatio, seed){
   });
   return spots;
 }
+/* كل وجهة لها نوع (cat) وبديل حقيقي من نفس النوع: غابة خيرة لرغدان، ومستشفى آخر للمستشفى، وهكذا */
 var DESTS=[
-  {id:"raghadan",name:"غابة رغدان",area:"مكان سياحي • مثال واحد من الوجهات",icon:"🌲",price:20,rating:4.9,reviews:842,
+  {id:"raghadan",cat:"nature",catLabel:"غابة ومكان طبيعي سياحي",keys:["رغدان"],name:"غابة رغدان",area:"مكان سياحي • مثال واحد من الوجهات",icon:"🌲",price:20,rating:4.9,reviews:842,
    desc:"مكان سياحي: غابة جبلية بإطلالات خلابة وجلسات عائلية ومركز زوار، ومواقف ذكية موزعة على أربع مناطق حول المدخل الرئيسي.",
    tags:["جلسات عائلية","مركز زوار","مرافق خدمية"],zoneNames:["A • قرب مركز الزوار","B • وسط الغابة","C • الجلسات العائلية","D • قرب المدخل"],
    planLabel:"مركز الزوار",planFeatures:"مركز الزوار • جلسات عائلية • مرافق خدمية (دورات مياه - كافيه)",
    spots:makeSpots(["A","B","C","D"],12,0.52,12345)},
-  {id:"hospital",name:"مستشفى عام",area:"مثال: مستشفى",icon:"🏥",price:20,rating:4.6,reviews:517,
+  {id:"khayrah",cat:"nature",catLabel:"غابة ومكان طبيعي سياحي",keys:["خيرة"],name:"غابة خيرة",area:"غابة بديلة مشابهة لرغدان",icon:"🌳",price:20,rating:4.8,reviews:431,
+   desc:"غابة بديلة حقيقية مشابهة لغابة رغدان في طبيعتها الجبلية وجلساتها العائلية — هي البديل الذي يقترحه المساعد الذكي إذا اكتملت مواقف رغدان.",
+   tags:["بديل رغدان","جلسات عائلية","طبيعة جبلية"],zoneNames:["A • قرب المدخل","B • الجلسات العائلية","C • الإطلالات"],
+   planLabel:"منطقة الجلسات والخدمات",planFeatures:"جلسات عائلية • إطلالات • مرافق خدمية",
+   spots:makeSpots(["A","B","C"],10,0.35,31337)},
+  {id:"hospital",cat:"hospital",catLabel:"مستشفى",keys:["مستشفى عام"],name:"مستشفى عام",area:"مثال: مستشفى",icon:"🏥",price:20,rating:4.6,reviews:517,
    desc:"مواقف مستشفى منظمة حسب القسم: طوارئ، زوار، أطباء، ومواقف ذوي إعاقة قرب المداخل الرئيسية.",
    tags:["طوارئ","زوار","أطباء"],zoneNames:["A • الطوارئ","B • الزوار","C • الأطباء","D • قرب المدخل الرئيسي"],
    planLabel:"مبنى المستشفى",planFeatures:"طوارئ • مدخل رئيسي • مواقف ذوي إعاقة • ممرات مشاة",
    spots:makeSpots(["A","B","C","D"],10,0.55,777)},
-  {id:"mall",name:"مول تجاري",area:"مثال: مول تجاري",icon:"🛍️",price:20,rating:4.7,reviews:389,
+  {id:"hospital2",cat:"hospital",catLabel:"مستشفى",keys:["مستشفى آخر","مستشفى اخر","المستشفى الآخر"],name:"مستشفى عام آخر",area:"مثال: مستشفى بديل من نفس النوع",icon:"🏥",price:20,rating:4.5,reviews:386,
+   desc:"مستشفى آخر بمواقف منظمة حسب القسم: طوارئ، زوار، أطباء — وهو البديل المشابه الذي يقترحه المساعد الذكي إذا اكتملت مواقف المستشفى الأول.",
+   tags:["طوارئ","زوار","أطباء"],zoneNames:["A • الطوارئ","B • الزوار","C • الأطباء","D • قرب المدخل الرئيسي"],
+   planLabel:"مبنى المستشفى الآخر",planFeatures:"طوارئ • مدخل رئيسي • مواقف ذوي إعاقة • ممرات مشاة",
+   spots:makeSpots(["A","B","C","D"],10,0.48,888)},
+  {id:"mall",cat:"mall",catLabel:"مول تجاري",keys:["مول تجاري"],name:"مول تجاري",area:"مثال: مول تجاري",icon:"🛍️",price:20,rating:4.7,reviews:389,
    desc:"مواقف مول متعددة الطوابق بمناطق A وB وC، تمتلئ سريعًا في عطلة نهاية الأسبوع — قائمة الانتظار تحجز دورك.",
    tags:["طوابق متعددة","تسوق","مطاعم"],zoneNames:["A • الطابق الأرضي","B • الطابق الأول","C • الطابق الثاني"],
    planLabel:"مبنى المول التجاري",planFeatures:"بوابات دخول • مصاعد • مواقف ذوي إعاقة • شحن كهربائي",
    spots:makeSpots(["A","B","C"],10,1.0,4242)},
-  {id:"university",name:"جامعة — الحرم الرئيسي",area:"مثال: جامعة",icon:"🎓",price:20,rating:4.5,reviews:664,
+  {id:"mall2",cat:"mall",catLabel:"مول تجاري",keys:["مول آخر","مول اخر"],name:"مول تجاري آخر",area:"مثال: مول بديل من نفس النوع",icon:"🛍️",price:20,rating:4.6,reviews:274,
+   desc:"مول تجاري آخر بمواقف متعددة الطوابق — وهو البديل المشابه الذي يقترحه المساعد الذكي إذا اكتملت مواقف المول الأول.",
+   tags:["طوابق متعددة","تسوق","مطاعم"],zoneNames:["A • الطابق الأرضي","B • الطابق الأول","C • الطابق الثاني"],
+   planLabel:"مبنى المول الآخر",planFeatures:"بوابات دخول • مصاعد • مواقف ذوي إعاقة • شحن كهربائي",
+   spots:makeSpots(["A","B","C"],10,0.55,5151)},
+  {id:"university",cat:"university",catLabel:"جامعة",keys:["الحرم الرئيسي"],name:"جامعة — الحرم الرئيسي",area:"مثال: جامعة",icon:"🎓",price:20,rating:4.5,reviews:664,
    desc:"مواقف حرم جامعي للطلاب وأعضاء هيئة التدريس والزوار، موزعة حول الكليات والمكتبة المركزية.",
    tags:["طلاب","هيئة تدريس","زوار"],zoneNames:["A • الكليات","B • المكتبة","C • الإدارة","D • قرب البوابة"],
    planLabel:"المبنى الرئيسي للجامعة",planFeatures:"بوابة رئيسية • مكتبة • كليات • ممرات مشاة",
    spots:makeSpots(["A","B","C","D"],10,0.45,999)},
-  {id:"park",name:"حديقة عامة",area:"مثال: حديقة • بديل طبيعي مشابه",icon:"🌳",price:20,rating:4.8,reviews:431,
-   desc:"حديقة عامة بجلسات مظللة وألعاب أطفال، بديل طبيعي مشابه لرغدان إذا اكتملت مواقفها.",
-   tags:["جلسات مظللة","ألعاب أطفال"],zoneNames:["A • المدخل الشمالي","B • الجلسات","C • ألعاب الأطفال"],
-   planLabel:"منطقة الجلسات والخدمات",planFeatures:"جلسات عائلية • ألعاب أطفال • مناطق خضراء",
-   spots:makeSpots(["A","B","C"],10,0.35,31337)},
-  {id:"compound",name:"مجمع سكني",area:"مثال: مجمع سكني",icon:"🏘️",price:20,rating:4.7,reviews:298,
+  {id:"university2",cat:"university",catLabel:"جامعة",keys:["جامعة أخرى","جامعة اخرى","حرم آخر","حرم اخر"],name:"جامعة أخرى — حرم آخر",area:"مثال: جامعة بديلة من نفس النوع",icon:"🎓",price:20,rating:4.4,reviews:402,
+   desc:"حرم جامعي آخر بمواقف للطلاب وأعضاء هيئة التدريس والزوار — وهو البديل المشابه الذي يقترحه المساعد الذكي إذا اكتملت مواقف الجامعة الأولى.",
+   tags:["طلاب","هيئة تدريس","زوار"],zoneNames:["A • الكليات","B • المكتبة","C • الإدارة","D • قرب البوابة"],
+   planLabel:"المبنى الرئيسي للجامعة الأخرى",planFeatures:"بوابة رئيسية • مكتبة • كليات • ممرات مشاة",
+   spots:makeSpots(["A","B","C","D"],10,0.5,1111)},
+  {id:"compound",cat:"compound",catLabel:"مجمع سكني",keys:["مجمع سكني"],name:"مجمع سكني",area:"مثال: مجمع سكني",icon:"🏘️",price:20,rating:4.7,reviews:298,
    desc:"مواقف مجمع سكني للسكان والزوار: مواقف ثابتة للسكان بباقات شهرية وسنوية، ومواقف زوار تُحجز بالساعة أو باليوم.",
    tags:["سكان","زوار","بوابة بالباركود"],zoneNames:["A • العمائر الشمالية","B • العمائر الجنوبية","C • الزوار قرب البوابة"],
    planLabel:"مباني المجمع السكني",planFeatures:"بوابة دخول بالباركود • مواقف سكان • مواقف زوار • ممرات مشاة",
-   spots:makeSpots(["A","B","C"],10,0.5,2026)}
+   spots:makeSpots(["A","B","C"],10,0.5,2026)},
+  {id:"compound2",cat:"compound",catLabel:"مجمع سكني",keys:["مجمع آخر","مجمع اخر","مجمع سكني آخر"],name:"مجمع سكني آخر",area:"مثال: مجمع بديل من نفس النوع",icon:"🏘️",price:20,rating:4.6,reviews:211,
+   desc:"مجمع سكني آخر بمواقف ثابتة للسكان ومواقف زوار بالساعة أو باليوم — وهو البديل المشابه الذي يقترحه المساعد الذكي إذا اكتملت مواقف المجمع الأول.",
+   tags:["سكان","زوار","بوابة بالباركود"],zoneNames:["A • العمائر الشمالية","B • العمائر الجنوبية","C • الزوار قرب البوابة"],
+   planLabel:"مباني المجمع السكني الآخر",planFeatures:"بوابة دخول بالباركود • مواقف سكان • مواقف زوار • ممرات مشاة",
+   spots:makeSpots(["A","B","C"],10,0.45,2027)}
 ];
 function destById(id){ return DESTS.filter(function(d){return d.id===id;})[0]; }
 function spotByCode(dest,code){ return dest.spots.filter(function(s){return s.code===code;})[0]; }
@@ -133,7 +154,7 @@ function updateBadge(){ document.getElementById("navBadge").textContent=bookings
 
 /* ===== الوجهات ===== */
 function destMatches(d){
-  if(searchText && (d.name+" "+d.area+" "+d.tags.join(" ")).indexOf(searchText)===-1) return false;
+  if(searchText && (d.name+" "+d.area+" "+d.catLabel+" "+d.tags.join(" ")).indexOf(searchText)===-1) return false;
   var av=availSpots(d);
   if(activeFilter==="available") return av.length>0;
   if(activeFilter==="accessible") return av.some(function(s){return s.type==="accessible";});
@@ -560,10 +581,14 @@ var FC_PROFILE={
   hospital:[35,60,85,92,90,85,78,70,62,55,50,48,45,42,38,32,28,22],
   mall:[5,8,15,25,35,45,55,60,58,55,60,70,82,90,94,92,85,70],
   university:[15,45,80,92,95,90,85,78,65,50,38,30,22,18,15,12,10,8],
-  park:[12,20,30,40,48,55,60,58,52,55,65,75,85,90,88,80,65,45],
-  compound:[70,55,35,25,20,18,20,25,35,48,60,72,82,88,92,94,95,93]
+  khayrah:[12,20,30,40,48,55,60,58,52,55,65,75,85,90,88,80,65,45],
+  hospital2:[32,55,80,88,86,80,72,64,56,50,46,44,42,40,36,30,26,20],
+  mall2:[6,10,18,28,38,48,58,62,60,57,62,72,84,90,93,90,82,66],
+  university2:[12,40,74,88,92,86,80,72,60,46,34,26,20,16,13,11,9,7],
+  compound:[70,55,35,25,20,18,20,25,35,48,60,72,82,88,92,94,95,93],
+  compound2:[66,52,32,22,18,16,18,22,32,44,56,68,78,84,89,91,92,90]
 };
-var FC_WEEKEND={raghadan:10,hospital:-15,mall:8,university:-45,park:12,compound:5};
+var FC_WEEKEND={raghadan:10,khayrah:12,hospital:-15,hospital2:-15,mall:8,mall2:8,university:-45,university2:-45,compound:5,compound2:5};
 var fcDestId="raghadan", fcWeekend=false;
 function forecastFor(destId,weekend){
   var base=FC_PROFILE[destId]||FC_PROFILE.raghadan;
@@ -803,34 +828,40 @@ function addMsg(text,who){
   chatBox.appendChild(div); chatBox.scrollTop=chatBox.scrollHeight;
   return div;
 }
-function alternativesText(excludeId){
-  var list=DESTS.filter(function(d){return d.id!==excludeId && availSpots(d).length>0;})
+/* البدائل المشابهة من نفس النوع فقط: غابة خيرة لرغدان، ومستشفى آخر للمستشفى — لا جامعة بدل غابة */
+function alternativesText(target){
+  var peers=DESTS.filter(function(d){return d.cat===target.cat && d.id!==target.id;});
+  var open=peers.filter(function(d){return availSpots(d).length>0;})
     .sort(function(a,b){return availSpots(b).length-availSpots(a).length;});
-  if(!list.length) return "للأسف كل الوجهات ممتلئة حاليًا. أنصحك بالدخول في قائمة الانتظار وسأنبّهك فور فراغ أي موقف.";
-  return list.slice(0,3).map(function(d){
-    return "• "+d.icon+" "+d.name+": "+availSpots(d).length+" موقف شاغر الآن (1–3 ريال/ساعة)";
+  if(open.length) return open.slice(0,3).map(function(d){
+    return "• "+d.icon+" "+d.name+" ("+d.catLabel+" — بديل مشابه من نفس النوع): "+availSpots(d).length+" موقف شاغر الآن (1–3 ريال/ساعة)";
   }).join("\n");
+  if(peers.length) return "البديل المشابه من نفس النوع هو "+peers[0].icon+" "+peers[0].name+"، لكن مواقفه ممتلئة أيضًا الآن — أنصحك بقائمة الانتظار وسأنبّهك فور فراغ أي موقف.";
+  return "لا يوجد بديل مشابه من نفس النوع ("+target.catLabel+") متاح حاليًا. أنصحك بالدخول في قائمة الانتظار وسأنبّهك فور فراغ أي موقف.";
+}
+/* التعرف على الوجهة المقصودة: الاسم المحدد أولًا (خيرة/رغدان/مستشفى آخر)، ثم كلمة النوع العامة */
+function mentionedDest(q){
+  var specific=DESTS.filter(function(d){
+    return d.keys.some(function(k){return q.indexOf(k)>-1;}) || q.indexOf(d.name)>-1;
+  })[0];
+  if(specific) return specific;
+  var generic=[["مستشفى","hospital"],["جامعة","university"],["مول","mall"],["مجمع","compound"],["سكني","compound"],["غابة","raghadan"]];
+  for(var i=0;i<generic.length;i++)
+    if(q.indexOf(generic[i][0])>-1) return destById(generic[i][1]);
+  return null;
 }
 function aiAnswer(q){
   var rag=destById("raghadan");
-  var mentioned=DESTS.filter(function(d){
-    return q.indexOf(d.name.split(" ")[0])>-1 || q.indexOf(d.name)>-1
-      || (d.id==="raghadan"&&q.indexOf("رغدان")>-1)
-      || (d.id==="hospital"&&q.indexOf("مستشفى")>-1)
-      || (d.id==="mall"&&q.indexOf("مول")>-1)
-      || (d.id==="university"&&q.indexOf("جامعة")>-1)
-      || (d.id==="park"&&q.indexOf("حديقة")>-1)
-      || (d.id==="compound"&&(q.indexOf("مجمع")>-1||q.indexOf("سكني")>-1));
-  })[0];
+  var mentioned=mentionedDest(q);
   if(/سلام|مرحبا|هلا|اهلا|أهلا/.test(q))
     return "هلا بك 👋 أنا مساعد المواقف الذكي. اسألني عن المواقف المتاحة، أو بدائل مشابهة لوجهتك إذا اكتملت، أو متى يفرغ أقرب موقف.";
   if(/بديل|مشابه|ممتلئ|مكتمل|اكتمل|ما فيه|مافي/.test(q)){
     var target=mentioned||rag;
     var av=availSpots(target).length;
     var head = av>0
-      ? target.name+" ليست ممتلئة الآن — فيها "+av+" موقف شاغر. لكن إن أردت بدائل مشابهة قريبة:"
-      : target.name+" ممتلئة حاليًا بالكامل. هذه بدائل مشابهة فيها مواقف شاغرة الآن:";
-    return head+"\n"+alternativesText(target.id)+"\nأو ادخل قائمة انتظار "+target.name+" وسأنبّهك فور فراغ موقف.";
+      ? target.name+" ليست ممتلئة الآن — فيها "+av+" موقف شاغر. وإن أردت بديلًا مشابهًا من نفس النوع:"
+      : target.name+" ممتلئة حاليًا بالكامل. وهذا البديل المشابه من نفس النوع:";
+    return head+"\n"+alternativesText(target)+"\nأو ادخل قائمة انتظار "+target.name+" وسأنبّهك فور فراغ موقف.";
   }
   if(/يفرغ|أقرب|اقرب/.test(q) && !/ذروة|ازدحام/.test(q)){
     var d2=mentioned||destById(selectedDestId);
@@ -870,7 +901,7 @@ function aiAnswer(q){
     var av2=availSpots(mentioned).length, n2=nearestFreeing(mentioned);
     return mentioned.icon+" "+mentioned.name+": "+av2+" موقف شاغر من أصل "+mentioned.spots.length+" الآن، والأسعار 1–3 ريال/ساعة، والذروة المتوقعة "+peakLabel(mentioned.id,false)+"."
       +(n2?"\nأقرب موقف سيفرغ: "+n2.code+" بعد نحو "+fmtWords(n2.remaining)+".":"")
-      +(av2===0?"\nالوجهة ممتلئة — بدائل مشابهة:\n"+alternativesText(mentioned.id):"\nاضغط «عرض المواقف والحجز» في بطاقتها لترى المخطط وتحجز موقفك بالتحديد.");
+      +(av2===0?"\nالوجهة ممتلئة — بدائل مشابهة:\n"+alternativesText(mentioned):"\nاضغط «عرض المواقف والحجز» في بطاقتها لترى المخطط وتحجز موقفك بالتحديد.");
   }
   if(/متاح|شاغر|وين|ألقى|القى|موقف/.test(q)){
     var best=DESTS.slice().sort(function(a,b){return availSpots(b).length-availSpots(a).length;})[0];
